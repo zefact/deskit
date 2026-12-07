@@ -361,6 +361,8 @@ export function TextInput({
   mono = true,
   autoFocus,
   className = "",
+  onBlur,
+  label,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -368,6 +370,8 @@ export function TextInput({
   mono?: boolean;
   autoFocus?: boolean;
   className?: string;
+  onBlur?: () => void;
+  label?: string;
 }) {
   return (
     <input
@@ -375,10 +379,12 @@ export function TextInput({
       value={value}
       placeholder={placeholder}
       autoFocus={autoFocus}
+      aria-label={label}
       spellCheck={false}
       autoCorrect="off"
       autoCapitalize="off"
       onChange={(e) => onChange(e.target.value)}
+      onBlur={onBlur}
     />
   );
 }

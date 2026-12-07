@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Deskit - 開発に使う小さな道具をひとまとめにしたデスクトップアプリ</title>
-  <meta name="description" content="Deskit は、JSON整形・JSON⇔YAML・Base64・JWT・ハッシュ・UUID・パスワード生成・正規表現・テキスト比較・和暦と年齢の計算・サブネット計算、Git / SSH / AWS のアカウント切り替えなど、開発に使う23の道具をまとめた macOS / Windows 向けの無料デスクトップアプリです。入力はすべて手元で処理します。" />
+  <meta name="description" content="Deskit は、JSON整形・JSON⇔YAML・Base64・JWT・ハッシュ・UUID・パスワード生成・正規表現・テキスト比較・和暦と年齢の計算・サブネット計算・転送時間の計算、Git / SSH / AWS のアカウント切り替えなど、開発に使う24の道具をまとめた macOS / Windows 向けの無料デスクトップアプリです。入力はすべて手元で処理します。" />
   <meta property="og:title" content="Deskit - 開発に使う小さな道具をひとまとめにしたデスクトップアプリ" />
-  <meta property="og:description" content="ツールサイトを探して、社内のJSONやトークンを貼る必要はもうありません。⌘K ですぐ呼び出せる23の道具を、手元のアプリにまとめました (macOS / Windows)。" />
+  <meta property="og:description" content="ツールサイトを探して、社内のJSONやトークンを貼る必要はもうありません。⌘K ですぐ呼び出せる24の道具を、手元のアプリにまとめました (macOS / Windows)。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://zefact.github.io/deskit/" />
   <link rel="icon" type="image/svg+xml" href="./deskit.svg" />
@@ -225,6 +225,20 @@
     .msum { padding: 10px 12px; border-radius: 9px; background: rgba(124,108,255,.14); border: 1px solid var(--m-border); }
     .msum b { display: block; font-family: "SF Mono", Menlo, monospace; font-size: 14px; letter-spacing: .01em; }
     .msum span { display: block; margin-top: 3px; font-size: 9.5px; color: var(--m-dim); }
+    .mmask { display: grid; gap: 4px; padding: 10px; }
+    .mmask-row { display: grid; grid-template-columns: 34px repeat(4, minmax(0, 1fr)); gap: 5px; align-items: center; }
+    .mmask-row i { font-style: normal; font-size: 8.5px; font-weight: 700; color: var(--m-faint); }
+    .mmask-row .g { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px; }
+    .mmask-row .g b { display: grid; place-items: center; height: 15px; border-radius: 2px; border: 1px solid var(--m-accent); background: var(--m-accent); color: #fff; font: 600 8px "SF Mono", Menlo, monospace; }
+    .mmask-row .g b.h { background: rgba(251,191,36,.14); border-color: rgba(251,191,36,.4); color: #fbbf24; }
+    .mmask-row.mask .g b { background: transparent; color: #b9b0ff; }
+    .mmask-row.mask .g b.h { background: transparent; border-color: var(--m-border); color: var(--m-faint); }
+    .mmask-row.val span { text-align: center; font: 600 9px "SF Mono", Menlo, monospace; color: var(--m-dim); }
+    .mmask-row.val span.p { color: #b9b0ff; }
+    .mmask-lab { display: grid; grid-template-columns: 34px 1fr; gap: 5px; font-size: 8.5px; font-weight: 700; }
+    .mmask-lab div { display: grid; grid-template-columns: 28fr 4fr; gap: 3px; }
+    .mmask-lab div span { padding-top: 3px; border-top: 2px solid var(--m-accent); color: #b9b0ff; text-align: center; white-space: nowrap; overflow: hidden; }
+    .mmask-lab div span.h { border-color: #fbbf24; color: #fbbf24; }
     .mmap { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; padding: 10px; }
     .mmap span { display: grid; place-items: center; height: 24px; border-radius: 5px; background: rgba(255,255,255,.05); border: 1px solid var(--m-border); font-family: "SF Mono", Menlo, monospace; font-size: 8.5px; color: var(--m-dim); }
     .mmap .on { background: var(--m-accent); border-color: var(--m-accent); color: #fff; font-weight: 700; }
@@ -401,6 +415,7 @@
       <symbol id="i-regex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v10"/><path d="m12.67 5.5 8.66 5"/><path d="m12.67 10.5 8.66-5"/><path d="M9 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2z"/></symbol>
       <symbol id="i-compare" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></symbol>
       <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
       <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     </defs>
@@ -428,11 +443,11 @@
 
   <header class="hero">
     <div class="container">
-      <span class="badge"><i></i>正式版 公開中 · macOS / Windows · 23のツール · 無料</span>
+      <span class="badge"><i></i>正式版 公開中 · macOS / Windows · 24のツール · 無料</span>
       <h1>開発の小さな道具を、<br /><span class="grad">ひとつのアプリに。</span></h1>
       <p class="hero-name"><b>Deskit</b></p>
       <p class="sub">
-        JSONの整形、Base64、JWT、ハッシュ、パスワード生成、和暦と年齢の計算。
+        JSONの整形、Base64、JWT、ハッシュ、パスワード生成、和暦と年齢、サブネットや転送時間の計算。
         ツールサイトを検索して探す代わりに、⌘K ですぐ呼び出せる道具をまとめました。
         入力した内容はすべて手元で処理し、外部へ送りません。
       </p>
@@ -452,7 +467,7 @@
           <div class="am-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
           <div class="am-brand"><svg viewBox="0 0 64 64"><use href="#deskit-mark"/></svg>Deskit</div>
           <div class="am-search"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg>ツールを検索<span class="kbd">⌘K</span></div>
-          <div class="am-item" style="--h: 150 157 176"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>すべてのツール<small>23</small></div>
+          <div class="am-item" style="--h: 150 157 176"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>すべてのツール<small>24</small></div>
           <div class="am-cat">アカウント</div>
           <div class="am-item" style="--h: var(--h-account)"><svg viewBox="0 0 24 24"><use href="#i-git"/></svg>Gitアカウント</div>
           <div class="am-item" style="--h: var(--h-account)"><svg viewBox="0 0 24 24"><use href="#i-server"/></svg>SSH接続</div>
@@ -571,7 +586,7 @@
   <section id="tools" style="padding-top: 0;">
     <div class="container">
       <span class="sec-label">ALL TOOLS</span>
-      <h2 class="sec-title">23のツール</h2>
+      <h2 class="sec-title">24のツール</h2>
       <p class="sec-sub">カテゴリごとに並んでいます。</p>
       <div class="tool-cat" style="--h: var(--h-account)">
         <div class="tool-cat-h">アカウント <span>3</span></div>
@@ -582,12 +597,13 @@
         </div>
       </div>
       <div class="tool-cat" style="--h: var(--h-convert)">
-        <div class="tool-cat-h">変換 <span>6</span></div>
+        <div class="tool-cat-h">変換 <span>7</span></div>
         <div class="tools">
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-swap"/></svg></div><div><h3>JSON ⇔ YAML<small>JSON / YAML Converter</small></h3><p>JSON と YAML を相互に変換します</p></div></div>
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg></div><div><h3>日時 / Unix時間<small>Unix Timestamp</small></h3><p>Unix時間と日時を相互に変換します。タイムゾーン・和暦にも対応</p></div></div>
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg></div><div><h3>西暦・和暦・年齢<small>Japanese Era &amp; Age</small></h3><p>生年月日や年から、和暦・年齢・干支と、小学校から大学までの入学・卒業の年を出します</p></div></div>
-          <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-network"/></svg></div><div><h3>サブネット計算<small>Subnet / CIDR Calculator</small></h3><p>192.168.1.0/24 のような書き方から、使えるIPアドレスの範囲・数・サブネットマスクを出します</p></div></div>
+          <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-network"/></svg></div><div><h3>サブネット計算<small>Subnet / CIDR Calculator</small></h3><p>IPアドレスとプレフィックス長 (/24 など) から、使えるアドレスの範囲・数・サブネットマスクを出します。AWS で使うときの数も</p></div></div>
+          <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-gauge"/></svg></div><div><h3>転送時間・帯域<small>Transfer Time / Bandwidth</small></h3><p>データの量と回線の速さから、送るのにかかる時間を出します。必要な速さや送れる量、Mbps と MB/s の換算も</p></div></div>
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-binary"/></svg></div><div><h3>基数変換<small>Number Base Converter</small></h3><p>2進数・8進数・10進数・16進数を相互に変換します</p></div></div>
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-palette"/></svg></div><div><h3>カラー変換<small>Color Converter</small></h3><p>HEX・RGB・HSL・OKLCH などの色の表記を相互に変換します</p></div></div>
         </div>
@@ -853,15 +869,24 @@
       <div class="deep">
         <div class="deep-visual">
           <div class="mini-frame">
-            <div class="mini" role="img" aria-label="サブネット計算の画面例。192.168.82.32/28 を入れると、範囲が 192.168.82.32 から 192.168.82.47 で、機器に使えるのは14個と表示され、/24 を16に分けたうちの3番目に色が付いている">
-              <div class="mopt"><b>アドレス / CIDR</b><span class="minput">192.168.82.32/28</span><b>プレフィックス長</b><span class="mseg"><span class="on">/28 (255.255.255.240)</span></span></div>
+            <div class="mini" role="img" aria-label="サブネット計算の画面例。192.168.82.32 を入れてプレフィックス長に /28 を選ぶと、範囲が 192.168.82.32 から 192.168.82.47 で、機器に使えるのは14個と表示される。マスクの図では先頭の28ビットに色が付き、/24 を16に分けたうちの3番目にも色が付いている。AWS で使える数は11個">
+              <div class="mopt"><b>IP アドレス</b><span class="minput">192.168.82.32</span><b>プレフィックス長</b><span class="mseg"><span class="on">/28 (255.255.255.240)</span></span></div>
               <div class="msum"><b>192.168.82.32 〜 192.168.82.47</b><span>アドレスは全部で16個。そのうち機器に割り当てられるのは .33 〜 .46 の14個です</span></div>
               <div class="mcard">
-                <div class="mcard-h">192.168.82.0/24 を /28 で16個に分けたうちの 3番目</div>
+                <div class="mcard-h">マスクの図 <span class="cnt">先頭の28ビットをマスク</span></div>
+                <div class="mmask">
+                  <div class="mmask-row"><i>アドレス</i><span class="g"><b>1</b><b>1</b><b>0</b><b>0</b><b>0</b><b>0</b><b>0</b><b>0</b></span><span class="g"><b>1</b><b>0</b><b>1</b><b>0</b><b>1</b><b>0</b><b>0</b><b>0</b></span><span class="g"><b>0</b><b>1</b><b>0</b><b>1</b><b>0</b><b>0</b><b>1</b><b>0</b></span><span class="g"><b>0</b><b>0</b><b>1</b><b>0</b><b class="h">0</b><b class="h">0</b><b class="h">0</b><b class="h">0</b></span></div>
+                  <div class="mmask-row mask"><i>マスク</i><span class="g"><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b></span><span class="g"><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b></span><span class="g"><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b><b>1</b></span><span class="g"><b>1</b><b>1</b><b>1</b><b>1</b><b class="h">0</b><b class="h">0</b><b class="h">0</b><b class="h">0</b></span></div>
+                  <div class="mmask-lab"><i></i><div><span>ネットワーク部 28ビット</span><span class="h">ホスト</span></div></div>
+                  <div class="mmask-row val"><i></i><span>255</span><span>255</span><span>255</span><span class="p">240</span></div>
+                </div>
+              </div>
+              <div class="mcard">
+                <div class="mcard-h">全体の中での位置　16個のうち 3番目</div>
                 <div class="mmap"><span>.0</span><span>.16</span><span class="on">.32</span><span>.48</span><span>.64</span><span>.80</span><span>.96</span><span>.112</span><span>.128</span><span>.144</span><span>.160</span><span>.176</span><span>.192</span><span>.208</span><span>.224</span><span>.240</span></div>
               </div>
               <div class="mcard">
-                <div class="mkv"><span>サブネットマスク</span><div class="m">255.255.255.240</div></div>
+                <div class="mkv"><span>AWS で使える数<small>5個は AWS が予約</small></span><div>11個 (.36 〜 .46)</div></div>
                 <div class="mkv"><span>アドレスの種類</span><div>プライベート (社内・家庭用)</div></div>
               </div>
             </div>
@@ -870,13 +895,52 @@
         <div>
           <span class="deep-label">SUBNET</span>
           <h3>IPアドレスの範囲が、ひと目で分かる</h3>
-          <p>192.168.82.32/28 のような書き方を入れるだけで、使えるアドレスの範囲と数を、ことばと図で示します。サーバーやネットワークの設定を確かめるときに。</p>
+          <p>IPアドレスを入れて、プレフィックス長を選ぶだけ。使えるアドレスの範囲と数を、ことばと図で示します。サーバーやネットワークの設定を確かめるときに。</p>
           <ul>
-            <li><b>いろいろな書き方で入力</b> — <code>192.168.1.0/24</code>・<code>192.168.1.0 255.255.255.0</code>・アドレスだけ、のどれでも読めます。</li>
+            <li><b>迷わない入力</b> — アドレスを入れ、プレフィックス長はマスクつきの一覧から選びます。<code>192.168.1.0/24</code> や <code>192.168.1.0 255.255.255.0</code> を貼り付けても、自動で分けて入れます。</li>
+            <li><b>マスクを図で</b> — 32ビットのうちどこまでがマスクされるか (ネットワーク部) を、アドレスとマスクのビットを並べて色で示します。ビットを押してプレフィックス長を選ぶこともできます。</li>
             <li><b>全体の中での位置を図で</b> — /28 なら、それを含む /24 を16に分けたうちのどれにあたるかを色で示します。</li>
             <li><b>2進数で見る</b> — ネットワーク部とホスト部を色分けして並べます。</li>
+            <li><b>AWS で使うときも</b> — VPC のサブネットで AWS が予約する5個のアドレスと、実際に使える数を示します。</li>
+            <li><b>IPアドレスの基本も</b> — プライベートアドレスなど、社内や家庭で使える範囲と、ループバックやリンクローカルといった特別な範囲を、使いみちと一緒に一覧で示します。</li>
             <li><b>範囲に入るか・さらに分ける</b> — アドレスが範囲に入るかを確かめたり、/30 などで細かく分けたときの一覧を出せます。</li>
           </ul>
+        </div>
+      </div>
+
+      <!-- 7. 転送時間・帯域 -->
+      <div class="deep">
+        <div>
+          <span class="deep-label">TRANSFER</span>
+          <h3>そのデータ、送るのに何分かかる？</h3>
+          <p>データの量と回線の速さを入れるだけで、送るのにかかる時間が分かります。大きなファイルのアップロードや、サーバーの引っ越しの見積もりに。</p>
+          <ul>
+            <li><b>3つの求め方</b> — かかる時間のほか、「この時間で送るのに必要な速さ」「この時間で送れる量」も出せます。</li>
+            <li><b>実際の速さで見積もる</b> — 回線は表示どおりの速さが出ないことが多いので、90%・80% などの割合を入れて計算できます。</li>
+            <li><b>ビットとバイトで迷わない</b> — Mbps と MB/s を換算し、1分・1時間・1日で送れる量も並べます。1KB を 1,024 バイトで数える (Windows の表示) こともできます。</li>
+            <li><b>よくある速さで比べる</b> — 1 Mbps から 10 Gbps まで、それぞれでかかる時間を一覧にします。</li>
+          </ul>
+        </div>
+        <div class="deep-visual">
+          <div class="mini-frame">
+            <div class="mini" role="img" aria-label="転送時間・帯域の画面例。10 GB を 100 Mbps の回線で送ると13分20秒かかると表示され、10 Mbps から 10 Gbps までの速さごとの時間が一覧になっている">
+              <div class="mopt"><b>求めるもの</b><span class="mseg"><span class="on">かかる時間</span><span>必要な速さ</span><span>送れる量</span></span></div>
+              <div class="mopt"><b>データの量</b><span class="minput" style="min-width: 36px; text-align: right;">10</span><span class="mseg"><span class="on">GB</span></span><b>回線の速さ</b><span class="minput" style="min-width: 36px; text-align: right;">100</span><span class="mseg"><span class="on">Mbps</span></span></div>
+              <div class="msum"><b>13分20秒</b><span>10 GB を 100 Mbps の回線で送ると、およそ 13分20秒 かかります</span></div>
+              <div class="mcard">
+                <div class="mcard-h">よくある速さでの時間 <span class="cnt">10 GB を送るとき</span></div>
+                <table class="mtable">
+                  <thead><tr><th>回線の速さ</th><th style="text-align: right;">かかる時間</th></tr></thead>
+                  <tbody>
+                    <tr><td>10 Mbps<span class="f">1.25 MB/s</span></td><td style="text-align: right;">2時間13分20秒</td></tr>
+                    <tr><td>100 Mbps<span class="f">12.5 MB/s</span></td><td style="text-align: right;">13分20秒</td></tr>
+                    <tr><td>1 Gbps<span class="f">125 MB/s</span></td><td style="text-align: right;">1分20秒</td></tr>
+                    <tr><td>10 Gbps<span class="f">1.25 GB/s</span></td><td style="text-align: right;">8秒</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

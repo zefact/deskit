@@ -1,7 +1,7 @@
 {
   "name": "deskit",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "開発に使う小さな道具をひとまとめにしたデスクトップツール集 (Tauri 2 + React + Rust)",
   "license": "MIT",
   "author": "ZEFACT Co., Ltd.",

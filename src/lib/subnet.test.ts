@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addressKind,
+  awsSubnet,
   calcSubnet,
   contains,
   formatIpv4,
@@ -116,5 +117,23 @@ describe("addressKind", () => {
     expect(addressKind(ip("127.0.0.1")).block).toBe("127.0.0.0/8");
     expect(addressKind(ip("8.8.8.8")).global).toBe(true);
     expect(addressKind(ip("255.255.255.255")).block).toBe("255.255.255.255/32");
+    expect(addressKind(ip("240.0.0.1")).block).toBe("240.0.0.0/4");
+    expect(addressKind(ip("169.254.169.254")).block).toBe("169.254.0.0/16");
+  });
+});
+
+describe("awsSubnet", () => {
+  it("先頭の4つと最後の1つが予約される", () => {
+    const a = awsSubnet(net("10.0.0.0/24"));
+    expect(a.sizeOk).toBe(true);
+    expect(a.reserved.map((r) => formatIpv4(r.address))).toEqual(["10.0.0.0", "10.0.0.1", "10.0.0.2", "10.0.0.3", "10.0.0.255"]);
+    expect([formatIpv4(a.firstUsable), formatIpv4(a.lastUsable), a.usable]).toEqual(["10.0.0.4", "10.0.0.254", 251]);
+    expect(awsSubnet(net("192.168.82.32/28")).usable).toBe(11);
+  });
+
+  it("/16〜/28 の外は使えない", () => {
+    expect(awsSubnet(net("10.0.0.0/15")).sizeOk).toBe(false);
+    expect(awsSubnet(net("10.0.0.0/29")).sizeOk).toBe(false);
+    expect(awsSubnet(net("10.0.0.0/16")).usable).toBe(65531);
   });
 });
