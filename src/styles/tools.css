@@ -1119,3 +1119,147 @@ html[data-theme="light"] .jwt-s {
     width: 280px;
   }
 }
+
+/* ============ サブネット計算 ============ */
+
+.sn-input {
+  width: 300px;
+}
+
+/* いちばん知りたい「範囲」を大きく出す */
+.sn-summary {
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+}
+
+.sn-summary-main {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.sn-tilde {
+  margin: 0 10px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.sn-summary-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+.sn-map-card {
+  flex-shrink: 0;
+}
+
+.sn-map {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 4px;
+  padding: 12px 14px 8px;
+}
+
+.sn-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--hover);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.sn-cell.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  font-weight: 700;
+  color: #fff;
+}
+
+.sn-map-foot {
+  padding: 0 14px 12px;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.sn-binary {
+  padding: 8px 0;
+}
+
+.sn-binary-row {
+  display: grid;
+  grid-template-columns: 130px auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 14px;
+}
+
+.sn-binary-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.sn-bits {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.sn-net {
+  color: var(--accent-text);
+}
+
+.sn-host {
+  color: var(--warn);
+}
+
+.sn-dot {
+  color: var(--text-faint);
+}
+
+.sn-contains {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.sn-ok {
+  font-weight: 700;
+  color: var(--success);
+}
+
+.sn-ng {
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.sn-split-wrap {
+  max-height: 360px;
+  overflow: auto;
+}
+
+@media (max-width: 1100px) {
+  .sn-input {
+    width: 240px;
+  }
+  .sn-binary-row {
+    grid-template-columns: 110px auto;
+  }
+  .sn-binary-row > :last-child {
+    display: none;
+  }
+  .sn-map {
+    grid-template-columns: repeat(var(--cols-narrow), minmax(0, 1fr));
+  }
+}

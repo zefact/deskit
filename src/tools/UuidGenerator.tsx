@@ -1,6 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Button, Opt, OptBar, OutputPane, Segmented, Switch } from "../components/ui";
+import { Button, NumberInput, Opt, OptBar, OutputPane, Segmented, Switch } from "../components/ui";
 import { formatJa } from "../lib/timestamp";
 import { formatUuid, uuidV4, uuidV7Batch, uuidV7Time } from "../lib/uuid";
 import { PaneFoot } from "./common";
@@ -46,14 +46,12 @@ export default function UuidGenerator() {
           />
         </Opt>
         <Opt label="個数">
-          <input
-            className="input mono num-input"
-            type="number"
+          <NumberInput
+            value={count}
             min={1}
             max={1000}
-            value={count}
-            onChange={(e) => {
-              const n = Math.max(1, Math.min(1000, Number(e.target.value) || 1));
+            label="個数"
+            onChange={(n) => {
               setCount(n);
               regenerate(version, n);
             }}

@@ -1,6 +1,6 @@
 import { RefreshCw, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Button, Card, CopyButton, Opt, OptBar, Segmented, Switch, TextInput } from "../components/ui";
+import { Button, Card, CopyButton, NumberInput, Opt, OptBar, Segmented, Switch, TextInput } from "../components/ui";
 import {
   AMBIGUOUS,
   blockedChars,
@@ -39,38 +39,6 @@ const countStore = createStore<number>(
   8,
   (v): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 50,
 );
-
-const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
-
-/** 数を入れる小さな欄 (空や範囲外は、範囲の中に収める) */
-function NumberInput({
-  value,
-  min,
-  max,
-  onChange,
-  disabled,
-  label,
-}: {
-  value: number;
-  min: number;
-  max: number;
-  onChange: (v: number) => void;
-  disabled?: boolean;
-  label: string;
-}) {
-  return (
-    <input
-      className="input mono num-input"
-      type="number"
-      min={min}
-      max={max}
-      value={value}
-      disabled={disabled}
-      aria-label={label}
-      onChange={(e) => onChange(clamp(Math.floor(Number(e.target.value)) || min, min, max))}
-    />
-  );
-}
 
 export default function PasswordGenerator() {
   const opts = useStore(optionsStore);

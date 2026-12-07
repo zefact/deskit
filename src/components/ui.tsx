@@ -3,6 +3,7 @@
 import { Check, ClipboardPaste, Copy, type LucideIcon, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { copyText, pasteText } from "../clipboard";
+import { parseIntInRange, settleInt } from "../lib/intInput";
 import { CodeEditor, type EditorLang, type EditorMark } from "./CodeEditor";
 
 export function IconButton({
@@ -378,6 +379,70 @@ export function TextInput({
       autoCorrect="off"
       autoCapitalize="off"
       onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}
+
+/**
+ * 整数を入れる欄。
+ * 入力中は打ったとおりに出し、範囲の中の数になったらすぐ反映する。
+ * 欄を離れたとき (Enter でも) に、範囲の外は端へ寄せ、読めないものは元の値に戻す。
+ * 全角の数字も読め、↑↓ キーで1ずつ増減できる
+ */
+export function NumberInput({
+  value,
+  min,
+  max,
+  onChange,
+  disabled,
+  label,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+  disabled?: boolean;
+  label: string;
+}) {
+  // 入力中の文字 (入力していないときは null で、value をそのまま出す)
+  const [text, setText] = useState<string | null>(null);
+
+  const settle = () => {
+    if (text === null) return;
+    const v = settleInt(text, min, max, value);
+    setText(null);
+    if (v !== value) onChange(v);
+  };
+
+  return (
+    <input
+      className="input mono num-input"
+      type="text"
+      inputMode="numeric"
+      value={text ?? String(value)}
+      disabled={disabled}
+      aria-label={label}
+      spellCheck={false}
+      autoComplete="off"
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = parseIntInRange(e.target.value, min, max);
+        if (n !== null && n !== value) onChange(n);
+      }}
+      onBlur={settle}
+      onKeyDown={(e) => {
+        // 日本語入力の変換を確定する Enter では、まだ確定しない
+        if (e.nativeEvent.isComposing) return;
+        if (e.key === "Enter") {
+          settle();
+        } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          const base = text === null ? value : settleInt(text, min, max, value);
+          const v = Math.max(min, Math.min(max, base + (e.key === "ArrowUp" ? 1 : -1)));
+          setText(null);
+          if (v !== value) onChange(v);
+        }
+      }}
     />
   );
 }

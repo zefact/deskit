@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Deskit - 開発に使う小さな道具をひとまとめにしたデスクトップアプリ</title>
-  <meta name="description" content="Deskit は、JSON整形・JSON⇔YAML・Base64・JWT・ハッシュ・UUID・パスワード生成・正規表現・テキスト比較・和暦と年齢の計算、Git / SSH / AWS のアカウント切り替えなど、開発に使う22の道具をまとめた macOS / Windows 向けの無料デスクトップアプリです。入力はすべて手元で処理します。" />
+  <meta name="description" content="Deskit は、JSON整形・JSON⇔YAML・Base64・JWT・ハッシュ・UUID・パスワード生成・正規表現・テキスト比較・和暦と年齢の計算・サブネット計算、Git / SSH / AWS のアカウント切り替えなど、開発に使う23の道具をまとめた macOS / Windows 向けの無料デスクトップアプリです。入力はすべて手元で処理します。" />
   <meta property="og:title" content="Deskit - 開発に使う小さな道具をひとまとめにしたデスクトップアプリ" />
-  <meta property="og:description" content="ツールサイトを探して、社内のJSONやトークンを貼る必要はもうありません。⌘K ですぐ呼び出せる22の道具を、手元のアプリにまとめました (macOS / Windows)。" />
+  <meta property="og:description" content="ツールサイトを探して、社内のJSONやトークンを貼る必要はもうありません。⌘K ですぐ呼び出せる23の道具を、手元のアプリにまとめました (macOS / Windows)。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://zefact.github.io/deskit/" />
   <link rel="icon" type="image/svg+xml" href="./deskit.svg" />
@@ -394,6 +394,7 @@
       <symbol id="i-pilcrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/></symbol>
       <symbol id="i-regex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v10"/><path d="m12.67 5.5 8.66 5"/><path d="m12.67 10.5 8.66-5"/><path d="M9 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2z"/></symbol>
       <symbol id="i-compare" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></symbol>
+      <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
       <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     </defs>
@@ -421,7 +422,7 @@
 
   <header class="hero">
     <div class="container">
-      <span class="badge"><i></i>正式版 公開中 · macOS / Windows · 22のツール · 無料</span>
+      <span class="badge"><i></i>正式版 公開中 · macOS / Windows · 23のツール · 無料</span>
       <h1>開発の小さな道具を、<br /><span class="grad">ひとつのアプリに。</span></h1>
       <p class="hero-name"><b>Deskit</b></p>
       <p class="sub">
@@ -563,7 +564,7 @@
   <section id="tools" style="padding-top: 0;">
     <div class="container">
       <span class="sec-label">ALL TOOLS</span>
-      <h2 class="sec-title">22のツール</h2>
+      <h2 class="sec-title">23のツール</h2>
       <p class="sec-sub">カテゴリごとに並んでいます。</p>
       <div class="tool-cat" style="--h: var(--h-account)">
         <div class="tool-cat-h">アカウント <span>3</span></div>
@@ -574,11 +575,12 @@
         </div>
       </div>
       <div class="tool-cat" style="--h: var(--h-convert)">
-        <div class="tool-cat-h">変換 <span>5</span></div>
+        <div class="tool-cat-h">変換 <span>6</span></div>
         <div class="tools">
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-swap"/></svg></div><div><h3>JSON ⇔ YAML<small>JSON / YAML Converter</small></h3><p>JSON と YAML を相互に変換します</p></div></div>
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg></div><div><h3>日時 / Unix時間<small>Unix Timestamp</small></h3><p>Unix時間と日時を相互に変換します。タイムゾーン・和暦にも対応</p></div></div>
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg></div><div><h3>西暦・和暦・年齢<small>Japanese Era &amp; Age</small></h3><p>生年月日や年から、和暦・年齢・干支と、小学校から大学までの入学・卒業の年を出します</p></div></div>
+          <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-network"/></svg></div><div><h3>サブネット計算<small>Subnet / CIDR Calculator</small></h3><p>192.168.1.0/24 のような書き方から、使えるIPアドレスの範囲・数・サブネットマスクを出します</p></div></div>
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-binary"/></svg></div><div><h3>基数変換<small>Number Base Converter</small></h3><p>2進数・8進数・10進数・16進数を相互に変換します</p></div></div>
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-palette"/></svg></div><div><h3>カラー変換<small>Color Converter</small></h3><p>HEX・RGB・HSL・OKLCH などの色の表記を相互に変換します</p></div></div>
         </div>
