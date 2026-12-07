@@ -222,6 +222,12 @@
     .mtable td { padding: 6px 10px; border-bottom: 1px solid var(--m-border); color: var(--m-text); white-space: nowrap; }
     .mtable tr:last-child td { border-bottom: none; }
     .mtable .f { color: var(--m-faint); margin-left: 6px; font-size: 9px; }
+    .msum { padding: 10px 12px; border-radius: 9px; background: rgba(124,108,255,.14); border: 1px solid var(--m-border); }
+    .msum b { display: block; font-family: "SF Mono", Menlo, monospace; font-size: 14px; letter-spacing: .01em; }
+    .msum span { display: block; margin-top: 3px; font-size: 9.5px; color: var(--m-dim); }
+    .mmap { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; padding: 10px; }
+    .mmap span { display: grid; place-items: center; height: 24px; border-radius: 5px; background: rgba(255,255,255,.05); border: 1px solid var(--m-border); font-family: "SF Mono", Menlo, monospace; font-size: 8.5px; color: var(--m-dim); }
+    .mmap .on { background: var(--m-accent); border-color: var(--m-accent); color: #fff; font-weight: 700; }
     .mock-caption { margin-top: 10px; color: var(--ink-3); font-size: 11px; text-align: center; }
 
     /* ===== Sections ===== */
@@ -446,7 +452,7 @@
           <div class="am-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
           <div class="am-brand"><svg viewBox="0 0 64 64"><use href="#deskit-mark"/></svg>Deskit</div>
           <div class="am-search"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg>ツールを検索<span class="kbd">⌘K</span></div>
-          <div class="am-item" style="--h: 150 157 176"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>すべてのツール<small>22</small></div>
+          <div class="am-item" style="--h: 150 157 176"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>すべてのツール<small>23</small></div>
           <div class="am-cat">アカウント</div>
           <div class="am-item" style="--h: var(--h-account)"><svg viewBox="0 0 24 24"><use href="#i-git"/></svg>Gitアカウント</div>
           <div class="am-item" style="--h: var(--h-account)"><svg viewBox="0 0 24 24"><use href="#i-server"/></svg>SSH接続</div>
@@ -455,6 +461,7 @@
           <div class="am-item" style="--h: var(--h-convert)"><svg viewBox="0 0 24 24"><use href="#i-swap"/></svg>JSON ⇔ YAML</div>
           <div class="am-item" style="--h: var(--h-convert)"><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg>日時 / Unix時間</div>
           <div class="am-item" style="--h: var(--h-convert)"><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>西暦・和暦・年齢</div>
+          <div class="am-item" style="--h: var(--h-convert)"><svg viewBox="0 0 24 24"><use href="#i-network"/></svg>サブネット計算</div>
           <div class="am-cat">エンコード / デコード</div>
           <div class="am-item" style="--h: var(--h-encode)"><svg viewBox="0 0 24 24"><use href="#i-filecode"/></svg>Base64</div>
           <div class="am-item" style="--h: var(--h-encode)"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg>JWTデコーダー</div>
@@ -839,6 +846,37 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- 6. サブネット計算 -->
+      <div class="deep">
+        <div class="deep-visual">
+          <div class="mini-frame">
+            <div class="mini" role="img" aria-label="サブネット計算の画面例。192.168.82.32/28 を入れると、範囲が 192.168.82.32 から 192.168.82.47 で、機器に使えるのは14個と表示され、/24 を16に分けたうちの3番目に色が付いている">
+              <div class="mopt"><b>アドレス / CIDR</b><span class="minput">192.168.82.32/28</span><b>プレフィックス長</b><span class="mseg"><span class="on">/28 (255.255.255.240)</span></span></div>
+              <div class="msum"><b>192.168.82.32 〜 192.168.82.47</b><span>アドレスは全部で16個。そのうち機器に割り当てられるのは .33 〜 .46 の14個です</span></div>
+              <div class="mcard">
+                <div class="mcard-h">192.168.82.0/24 を /28 で16個に分けたうちの 3番目</div>
+                <div class="mmap"><span>.0</span><span>.16</span><span class="on">.32</span><span>.48</span><span>.64</span><span>.80</span><span>.96</span><span>.112</span><span>.128</span><span>.144</span><span>.160</span><span>.176</span><span>.192</span><span>.208</span><span>.224</span><span>.240</span></div>
+              </div>
+              <div class="mcard">
+                <div class="mkv"><span>サブネットマスク</span><div class="m">255.255.255.240</div></div>
+                <div class="mkv"><span>アドレスの種類</span><div>プライベート (社内・家庭用)</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="deep-label">SUBNET</span>
+          <h3>IPアドレスの範囲が、ひと目で分かる</h3>
+          <p>192.168.82.32/28 のような書き方を入れるだけで、使えるアドレスの範囲と数を、ことばと図で示します。サーバーやネットワークの設定を確かめるときに。</p>
+          <ul>
+            <li><b>いろいろな書き方で入力</b> — <code>192.168.1.0/24</code>・<code>192.168.1.0 255.255.255.0</code>・アドレスだけ、のどれでも読めます。</li>
+            <li><b>全体の中での位置を図で</b> — /28 なら、それを含む /24 を16に分けたうちのどれにあたるかを色で示します。</li>
+            <li><b>2進数で見る</b> — ネットワーク部とホスト部を色分けして並べます。</li>
+            <li><b>範囲に入るか・さらに分ける</b> — アドレスが範囲に入るかを確かめたり、/30 などで細かく分けたときの一覧を出せます。</li>
+          </ul>
         </div>
       </div>
     </div>
