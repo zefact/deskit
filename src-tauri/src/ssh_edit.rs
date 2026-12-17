@@ -7,6 +7,7 @@
 
 use crate::cmd;
 use crate::ssh_config::{self, split_line};
+use crate::terminal::{self, Launch};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -312,6 +313,8 @@ fn write(app: &tauri::AppHandle, path: &Path, before: Option<&str>, after: &str)
 pub struct SshOverview {
     pub hosts: Vec<ssh_config::SshHost>,
     pub config_path: String,
+    /// 接続に使えるターミナル
+    pub terminals: Vec<&'static str>,
 }
 
 #[tauri::command]
@@ -319,6 +322,7 @@ pub async fn ssh_overview() -> Result<SshOverview, String> {
     Ok(SshOverview {
         hosts: ssh_config::load()?,
         config_path: ssh_config::config_path()?.display().to_string(),
+        terminals: terminal::terminals(),
     })
 }
 
@@ -353,9 +357,67 @@ pub async fn ssh_delete_host(app: tauri::AppHandle, alias: String) -> Result<(),
     write(&app, &path, Some(&before), &after)
 }
 
+/// ssh が自分の失敗 (つながらない・認証できない・途中で切れた) を知らせる終了コード
+const SSH_FAILED: u8 = 255;
+
+fn launch(alias: &str) -> Launch<'_> {
+    Launch {
+        label: alias,
+        program: "ssh",
+        args: vec![alias],
+        failure_code: Some(SSH_FAILED),
+        ..Default::default()
+    }
+}
+
+/// ターミナルを開いて、~/.ssh/config の別名へ SSH でつなぐ。
+/// パスフレーズやパスワード、初めての接続先の確認は、開いたターミナルで ssh がたずねる
+#[tauri::command]
+pub async fn ssh_connect(app: tauri::AppHandle, alias: String, terminal: String) -> Result<(), String> {
+    crate::git_accounts::check_host(&alias)?;
+    if !ssh_config::load()?.iter().any(|h| h.alias == alias) {
+        return Err(format!("「{alias}」が ~/.ssh/config に見つかりません。一覧を読み直してください"));
+    }
+    terminal::open(&app, &terminal, launch(&alias)).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ターミナルに渡すスクリプトを、見本の ssh で動かして確かめる (本物の ssh は動かさない)
+    #[cfg(unix)]
+    #[test]
+    fn connect_script() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let exec = |name: &str, text: &str| {
+            let p = dir.path().join(name);
+            std::fs::write(&p, text).unwrap();
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o700)).unwrap();
+            p
+        };
+        let go = |code: i32| {
+            exec("ssh", &format!("#!/bin/bash\necho \"args=$* profile=$AWS_PROFILE\"\nexit {code}\n"));
+            let script = exec("connect.command", &terminal::mac_script(&launch("web-server")));
+            let out = std::process::Command::new(&script)
+                .env("PATH", format!("{}:/usr/bin:/bin", dir.path().display()))
+                .env("TERM", "xterm")
+                .env("AWS_PROFILE", "work")
+                .output()
+                .unwrap();
+            assert!(!script.exists());
+            assert_eq!(out.status.code(), Some(code));
+            String::from_utf8_lossy(&out.stdout).into_owned()
+        };
+        // ProxyCommand で aws を使う設定もあるので、AWS_PROFILE はそのまま残す
+        let text = go(255);
+        assert!(text.contains("web-server に接続します") && text.contains("args=web-server profile=work\n"), "{text}");
+        assert!(text.contains("接続できなかったか、途中で切れました (終了コード 255)"), "{text}");
+        // つながったあとの終了コードは、接続の失敗ではない
+        assert!(!go(0).contains("終了コード"));
+        assert!(!go(130).contains("終了コード"));
+    }
 
     fn input(alias: &str) -> HostInput {
         HostInput {

@@ -20,14 +20,14 @@ const SECRET_KEYS: [&str; 2] = ["aws_secret_access_key", "aws_session_token"];
 const MARK_BEGIN: &str = "# >>> deskit aws-profile >>>";
 const MARK_END: &str = "# <<< deskit aws-profile <<<";
 
-struct Paths {
-    config: PathBuf,
-    credentials: PathBuf,
+pub(crate) struct Paths {
+    pub(crate) config: PathBuf,
+    pub(crate) credentials: PathBuf,
     /// Deskit で選んだプロファイル名を入れておくファイル
     selected: PathBuf,
 }
 
-fn paths() -> Result<Paths, String> {
+pub(crate) fn paths() -> Result<Paths, String> {
     let aws = cmd::home_dir()?.join(".aws");
     let env_path = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
     Ok(Paths {
@@ -45,7 +45,7 @@ fn backup_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .join("backups"))
 }
 
-fn read_ini(path: &Path) -> Ini {
+pub(crate) fn read_ini(path: &Path) -> Ini {
     Ini::parse(&std::fs::read_to_string(path).unwrap_or_default())
 }
 
@@ -57,7 +57,7 @@ fn profile_of_config_section(section: &str) -> Option<String> {
     section.strip_prefix("profile ").map(|s| s.trim().to_string())
 }
 
-fn config_section(name: &str) -> String {
+pub(crate) fn config_section(name: &str) -> String {
     if name == "default" {
         "default".into()
     } else {
@@ -307,7 +307,7 @@ pub async fn aws_cli_version() -> Result<String, String> {
     }
 }
 
-fn check_name(name: &str) -> Result<(), String> {
+pub(crate) fn check_name(name: &str) -> Result<(), String> {
     let ok = !name.is_empty()
         && name.len() <= 64
         && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '@' | '+'));
@@ -315,6 +315,18 @@ fn check_name(name: &str) -> Result<(), String> {
         Ok(())
     } else {
         Err("プロファイル名には英数字と - _ . @ + だけが使えます".into())
+    }
+}
+
+pub(crate) fn check_mfa_serial(serial: &str) -> Result<(), String> {
+    let ok = !serial.is_empty()
+        && serial.len() <= 256
+        && serial.chars().all(|c| c.is_ascii_alphanumeric() || "+=,.@:/_-".contains(c))
+        && !serial.starts_with('-');
+    if ok {
+        Ok(())
+    } else {
+        Err("MFAデバイスは arn:aws:iam::123456789012:mfa/名前 のように入力してください".into())
     }
 }
 
@@ -330,6 +342,8 @@ pub struct SaveInput {
     pub access_key_id: String,
     /// 空なら変えない
     pub secret_access_key: String,
+    /// MFAデバイスの ARN (または物理デバイスの番号)。空なら消す
+    pub mfa_serial: String,
 }
 
 /// 保存の中身 (ファイルの読み書きと分けて、テストできるようにする)
@@ -348,6 +362,11 @@ fn apply_save(config: &mut Ini, credentials: &mut Ini, input: &SaveInput) -> Res
         if !v.is_empty() {
             check_plain(v, label)?;
         }
+    }
+
+    let mfa = input.mfa_serial.trim();
+    if !mfa.is_empty() {
+        check_mfa_serial(mfa)?;
     }
 
     match input.original.as_deref() {
@@ -387,7 +406,7 @@ fn apply_save(config: &mut Ini, credentials: &mut Ini, input: &SaveInput) -> Res
 
     // 設定 (config)
     let section = config_section(name);
-    for (key, value) in [("region", input.region.trim()), ("output", input.output.trim())] {
+    for (key, value) in [("region", input.region.trim()), ("output", input.output.trim()), ("mfa_serial", mfa)] {
         if value.is_empty() {
             config.remove_key(&section, key);
         } else {
@@ -397,7 +416,7 @@ fn apply_save(config: &mut Ini, credentials: &mut Ini, input: &SaveInput) -> Res
     Ok(())
 }
 
-fn write_both(app: &tauri::AppHandle, p: &Paths, config: &Ini, credentials: &Ini) -> Result<(), String> {
+pub(crate) fn write_both(app: &tauri::AppHandle, p: &Paths, config: &Ini, credentials: &Ini) -> Result<(), String> {
     let dir = backup_dir(app)?;
     cmd::backup(&dir, &p.config, "aws-config")?;
     cmd::backup(&dir, &p.credentials, "aws-credentials")?;
@@ -545,9 +564,9 @@ async fn lookup(profile: &str, args: &[&str], parse: fn(&str) -> Option<String>)
     }
 }
 
-/// プロファイルで AWS に問い合わせるコマンド。
+/// 応答を JSON で受け取る aws コマンド。
 /// アプリ自身の環境変数の認証情報が混ざらないよう、AWS_ で始まる変数は渡さない
-fn aws_command(profile: &str, args: &[&str]) -> tokio::process::Command {
+pub(crate) fn aws_base(args: &[&str]) -> tokio::process::Command {
     let mut c = command("aws");
     for (k, _) in std::env::vars_os() {
         if k.to_string_lossy().starts_with("AWS_") {
@@ -555,8 +574,19 @@ fn aws_command(profile: &str, args: &[&str]) -> tokio::process::Command {
         }
     }
     c.args(args)
-        .args(["--profile", profile, "--output", "json", "--no-cli-pager"])
+        .args(["--output", "json", "--no-cli-pager"])
         .env("AWS_PAGER", "");
+    c
+}
+
+/// プロファイルで AWS に問い合わせるコマンド。
+/// MFA のコードで取った一時的な認証情報があれば、それを使う
+pub(crate) fn aws_command(profile: &str, args: &[&str]) -> tokio::process::Command {
+    let mut c = aws_base(args);
+    match crate::aws_ssm::session_for(profile) {
+        Some(s) => c.envs(s.env()),
+        None => c.args(["--profile", profile]),
+    };
     c
 }
 
@@ -603,6 +633,7 @@ mod tests {
             output: "json".into(),
             access_key_id: key.into(),
             secret_access_key: secret.into(),
+            mfa_serial: String::new(),
         }
     }
 
@@ -654,6 +685,21 @@ mod tests {
         assert_eq!(creds.get("dev", "aws_access_key_id").as_deref(), Some("AKIANEW"));
         assert_eq!(creds.get("dev", "aws_session_token"), None);
         assert_eq!(creds.get("dev", "aws_secret_access_key").as_deref(), Some("secret-dev"));
+    }
+
+    #[test]
+    fn mfa_device() {
+        let mut config = Ini::parse(CONFIG);
+        let mut creds = Ini::parse(CREDS);
+        let mut i = input(Some("dev"), "dev", "", "");
+        i.mfa_serial = " arn:aws:iam::111122223333:mfa/taro.y+a@x ".into();
+        apply_save(&mut config, &mut creds, &i).unwrap();
+        assert_eq!(config.get("profile dev", "mfa_serial").as_deref(), Some("arn:aws:iam::111122223333:mfa/taro.y+a@x"));
+        i.mfa_serial = "bad value".into();
+        assert!(apply_save(&mut config, &mut creds, &i).is_err());
+        i.mfa_serial = "".into();
+        apply_save(&mut config, &mut creds, &i).unwrap();
+        assert_eq!(config.get("profile dev", "mfa_serial"), None);
     }
 
     #[test]

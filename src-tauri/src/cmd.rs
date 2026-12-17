@@ -42,6 +42,8 @@ pub fn search_path() -> OsString {
         // AWS CLI v2 と Git for Windows の既定のインストール先
         extra.push(PathBuf::from(r"C:\Program Files\Amazon\AWSCLIV2"));
         extra.push(PathBuf::from(r"C:\Program Files\Git\cmd"));
+        // SSM の接続に使う Session Manager プラグイン
+        extra.push(PathBuf::from(r"C:\Program Files\Amazon\SessionManagerPlugin\bin"));
     }
     for d in extra {
         if !list.contains(&d) {
@@ -123,7 +125,7 @@ pub fn backup(backup_dir: &Path, src: &Path, label: &str) -> Result<Option<PathB
     }
     std::fs::create_dir_all(backup_dir)
         .map_err(|e| format!("バックアップのフォルダを作れませんでした: {e}"))?;
-    let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S-%3f");
+    let stamp = jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S-%3f");
     let dest = backup_dir.join(format!("{label}-{stamp}.bak"));
     std::fs::copy(src, &dest).map_err(|e| format!("バックアップを取れませんでした: {e}"))?;
     // 認証情報が入っていることがあるので、本人だけが読めるようにする
@@ -224,7 +226,12 @@ mod tests {
         std::fs::write(&src, "a").unwrap();
         let bdir = dir.path().join("backups");
         for _ in 0..3 {
-            backup(&bdir, &src, "aws-config").unwrap();
+            let path = backup(&bdir, &src, "aws-config").unwrap().unwrap();
+            // 名前順が古い順になるよう、日時は桁をそろえる (20261218-010203-045)
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            let stamp = name.strip_prefix("aws-config-").and_then(|s| s.strip_suffix(".bak")).unwrap();
+            let lengths: Vec<usize> = stamp.split('-').map(str::len).collect();
+            assert!(lengths == [8, 6, 3] && stamp.bytes().all(|b| b.is_ascii_digit() || b == b'-'), "{name}");
             std::thread::sleep(Duration::from_millis(3));
         }
         prune_backups(&bdir, "aws-config", 2);

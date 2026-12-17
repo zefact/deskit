@@ -3,38 +3,24 @@
  *
  * - 一覧は ~/.aws/config と ~/.aws/credentials から作る (シークレットは画面に来ない)
  * - 「接続確認」で aws sts get-caller-identity を実行し、どのアカウント・ユーザーかを出す
+ * - 「EC2に接続」で、SSM を使ってターミナルから EC2 に入る (Ec2Connect.tsx)
  * - 「選択」したプロファイルは、ターミナル連携を設定すると新しいターミナルの AWS_PROFILE になる
  */
 
-import { CircleX, LoaderCircle, Pencil, PlugZap, Plus, RefreshCw, Terminal, Trash2 } from "lucide-react";
+import { CircleX, LoaderCircle, Pencil, PlugZap, Plus, RefreshCw, Search, SquareTerminal, Terminal, Trash2 } from "lucide-react";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { Field, Modal } from "../components/Modal";
 import { Button, Card, CopyButton, IconButton, Notice, Select, TextInput } from "../components/ui";
 import type { AwsIdentity, AwsOverview, AwsProfile, AwsSaveInput, NameLookup, NameStatus } from "../lib/accountTypes";
 import { describePrincipal, formatAccountId } from "../lib/awsIdentity";
+import { regionName, REGIONS } from "../lib/awsRegions";
+import { moveTargets } from "../lib/ec2";
 import { isMac } from "../platform";
+import { ec2TargetsStore } from "../store";
 import { call } from "../tauriApi";
 import { errorMessage } from "./common";
+import { Ec2Connect } from "./Ec2Connect";
 import type { ToolProps } from "./registry";
-
-const REGIONS: [string, string][] = [
-  ["ap-northeast-1", "東京"],
-  ["ap-northeast-3", "大阪"],
-  ["ap-northeast-2", "ソウル"],
-  ["ap-southeast-1", "シンガポール"],
-  ["ap-southeast-2", "シドニー"],
-  ["ap-south-1", "ムンバイ"],
-  ["us-east-1", "バージニア北部"],
-  ["us-east-2", "オハイオ"],
-  ["us-west-1", "北カリフォルニア"],
-  ["us-west-2", "オレゴン"],
-  ["ca-central-1", "カナダ中部"],
-  ["eu-west-1", "アイルランド"],
-  ["eu-west-2", "ロンドン"],
-  ["eu-central-1", "フランクフルト"],
-  ["sa-east-1", "サンパウロ"],
-];
-const regionName = (r: string | null) => REGIONS.find(([id]) => id === r)?.[1];
 
 const KIND_LABEL: Record<AwsProfile["kind"], string> = {
   keys: "アクセスキー",
@@ -43,6 +29,9 @@ const KIND_LABEL: Record<AwsProfile["kind"], string> = {
   process: "外部コマンド",
   none: "認証情報なし",
 };
+
+/** プロファイルに設定してある MFAデバイス */
+const mfaSerialOf = (p: AwsProfile | null) => p?.extra.find(([k]) => k === "mfa_serial")?.[1] ?? "";
 
 type IdState = AwsIdentity | { error: string } | "busy";
 
@@ -170,11 +159,32 @@ function ProfileForm({
     output: profile?.output ?? "json",
     accessKeyId: "",
     secretAccessKey: "",
+    mfaSerial: mfaSerialOf(profile),
   });
+  const [devices, setDevices] = useState<{ busy?: boolean; note?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const set = (k: keyof AwsSaveInput) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const isNew = profile === null;
+
+  const findDevice = async () => {
+    if (!profile) return;
+    setDevices({ busy: true });
+    try {
+      const list = await call<string[]>("aws_mfa_devices", { profile: profile.name });
+      if (list.length > 0) set("mfaSerial")(list[0]);
+      setDevices({
+        note:
+          list.length === 0
+            ? "コードを使う MFAデバイスは登録されていません (パスキーやセキュリティキーは、aws コマンドでは使えません)"
+            : list.length > 1
+              ? `${list.length}個見つかりました。ほかのデバイス: ${list.slice(1).join("、")}`
+              : undefined,
+      });
+    } catch (e) {
+      setDevices({ note: `読み取れませんでした。AWS コンソールの「セキュリティ認証情報」で確かめて入力してください (${errorMessage(e)})` });
+    }
+  };
 
   const save = async () => {
     const name = f.name.trim();
@@ -266,6 +276,19 @@ function ProfileForm({
             placeholder={isNew ? "" : "変えないときは空欄"}
           />
         </Field>
+        <Field
+          label="MFAデバイス (使うときだけ)"
+          hint={devices.note ?? "EC2 への接続で6桁のコードを聞きます。空欄でも、接続の画面で MFA の認証をしたときに自動で入ります"}
+        >
+          <div className="ec2-mfa-field">
+            <TextInput value={f.mfaSerial} onChange={set("mfaSerial")} placeholder="arn:aws:iam::123456789012:mfa/taro" />
+            {!isNew && (
+              <Button icon={Search} onClick={findDevice} disabled={devices.busy}>
+                {devices.busy ? "確認中…" : "AWS から読み取る"}
+              </Button>
+            )}
+          </div>
+        </Field>
       </div>
       {error && <Notice kind="error">{error}</Notice>}
     </Modal>
@@ -281,6 +304,7 @@ export default function AwsProfiles({ active }: ToolProps) {
   const [ids, setIds] = useState<Record<string, IdState>>({});
   const [editing, setEditing] = useState<AwsProfile | "new" | null>(null);
   const [deleting, setDeleting] = useState<AwsProfile | null>(null);
+  const [connecting, setConnecting] = useState<AwsProfile | null>(null);
   const [integration, setIntegration] = useState<"install" | "uninstall" | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "error" | "info"; text: string } | null>(null);
 
@@ -386,7 +410,7 @@ export default function AwsProfiles({ active }: ToolProps) {
 
       {cli?.error && (
         <Notice kind="warn">
-          AWS CLI が見つからないため、接続確認はできません ({cli.error})。プロファイルの編集と切り替えは使えます
+          AWS CLI が見つからないため、接続確認と EC2 への接続はできません ({cli.error})。プロファイルの編集と切り替えは使えます
         </Notice>
       )}
       {notice && <Notice kind={notice.kind}>{notice.text}</Notice>}
@@ -448,6 +472,11 @@ export default function AwsProfiles({ active }: ToolProps) {
                       <div className="aws-name-text">
                         {p.name}
                         {isSel && <span className="badge badge-ok">選択中</span>}
+                        {mfaSerialOf(p) && (
+                          <span className="badge" title={mfaSerialOf(p)}>
+                            MFA
+                          </span>
+                        )}
                       </div>
                       {p.output && <div className="faint aws-sub">出力: {p.output}</div>}
                     </div>
@@ -477,6 +506,11 @@ export default function AwsProfiles({ active }: ToolProps) {
                   </div>
                   <IdentityCell state={ids[p.name]} />
                   <div className="aws-actions">
+                    <Button icon={SquareTerminal} onClick={() => setConnecting(p)} disabled={!!cli?.error}>
+                      <span>
+                        EC2<span className="aws-ec2-more">に接続</span>
+                      </span>
+                    </Button>
                     <IconButton
                       icon={PlugZap}
                       label="接続確認"
@@ -509,6 +543,8 @@ export default function AwsProfiles({ active }: ToolProps) {
           onClose={() => setEditing(null)}
           onSaved={(next, name) => {
             setOv(next);
+            // 名前を変えたら、保存した EC2 の接続先も新しい名前に合わせる
+            if (editing !== "new" && editing.name !== name) ec2TargetsStore.set((t) => moveTargets(t, editing.name, name));
             setEditing(null);
             setIds((m) => {
               const rest = { ...m };
@@ -517,6 +553,14 @@ export default function AwsProfiles({ active }: ToolProps) {
             });
             setNotice({ kind: "ok", text: `「${name}」を保存しました` });
           }}
+        />
+      )}
+
+      {connecting && (
+        <Ec2Connect
+          profile={connecting}
+          onClose={() => setConnecting(null)}
+          onSaved={refresh}
         />
       )}
 
@@ -534,7 +578,9 @@ export default function AwsProfiles({ active }: ToolProps) {
                 onClick={async () => {
                   const name = deleting.name;
                   setDeleting(null);
-                  await run("aws_delete_profile", { name }, `「${name}」を削除しました`);
+                  if (await run("aws_delete_profile", { name }, `「${name}」を削除しました`)) {
+                    ec2TargetsStore.set((t) => moveTargets(t, name, null));
+                  }
                 }}
               >
                 削除

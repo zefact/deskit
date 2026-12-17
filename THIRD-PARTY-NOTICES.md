@@ -33,7 +33,7 @@ copyrighted by its respective authors and distributed under its own license.
 | md-5 / sha1 / sha2 | MIT / Apache-2.0 | https://github.com/RustCrypto/hashes |
 | base64 | MIT / Apache-2.0 | https://github.com/marshallpierce/rust-base64 |
 | dirs | MIT / Apache-2.0 | https://github.com/dirs-dev/dirs-rs |
-| chrono | MIT / Apache-2.0 | https://github.com/chronotope/chrono |
+| jiff | MIT / Unlicense | https://github.com/BurntSushi/jiff |
 | WebView (wry / tao) | MIT / Apache-2.0 | https://github.com/tauri-apps/wry |
 | reqwest (アップデートの確認・ダウンロード) | MIT / Apache-2.0 | https://github.com/seanmonstar/reqwest |
 | rustls | MIT / Apache-2.0 / ISC | https://github.com/rustls/rustls |

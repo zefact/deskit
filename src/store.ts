@@ -6,6 +6,7 @@
  */
 
 import { useSyncExternalStore } from "react";
+import { type Ec2Target, isTargets } from "./lib/ec2";
 
 export interface Store<T> {
   get(): T;
@@ -54,6 +55,12 @@ const isStringArray = (v: unknown): v is string[] =>
 
 /** お気に入りのツール (並びは追加した順) */
 export const favoritesStore = createStore<string[]>("favorites", [], isStringArray);
+
+/** SSM でつないだ EC2 (新しくつないだ順) */
+export const ec2TargetsStore = createStore<Ec2Target[]>("ec2-targets", [], isTargets);
+
+/** 接続に使うターミナル (EC2に接続・SSH接続で共通) */
+export const terminalStore = createStore<string>("aws-terminal", "Terminal", (v): v is string => typeof v === "string");
 
 /** 最近使ったツール (新しい順) */
 export const recentStore = createStore<string[]>("recent", [], isStringArray);

@@ -1,11 +1,11 @@
 /**
- * ~/.ssh/config の接続先 (Host) の一覧と、追加・編集・削除。
+ * ~/.ssh/config の接続先 (Host) の一覧と、追加・編集・削除。サーバーには、ターミナルを開いて接続できる。
  *
  * Gitアカウントとは別に、別名ごとの接続先・ユーザー・鍵を直す。
  * Gitアカウントで使っている別名には、そのアカウントの名前を出す
  */
 
-import { KeyRound, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { KeyRound, Pencil, Plus, RefreshCw, SquareTerminal, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, IconButton, Notice } from "../components/ui";
 import type { SshHost, SshOverview } from "../lib/accountTypes";
@@ -17,6 +17,7 @@ import { errorMessage } from "./common";
 import { accountsUsing, gitAccountsStore } from "./gitAccountsStore";
 import type { ToolProps } from "./registry";
 import { basename, HostDeleteDialog, HostForm, isGitHost } from "./sshShared";
+import { TerminalSelect, useTerminal } from "./TerminalSelect";
 
 /** user@host:port の形 (書いていないところは省く) */
 function target(h: SshHost): string {
@@ -30,6 +31,9 @@ export default function SshHosts({ active }: ToolProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<SshHost | "new" | null>(null);
   const [deleting, setDeleting] = useState<SshHost | null>(null);
+  const [opening, setOpening] = useState(false);
+  const terminals = ov?.terminals ?? [];
+  const terminal = useTerminal(terminals);
 
   const refresh = useCallback(async () => {
     try {
@@ -43,6 +47,20 @@ export default function SshHosts({ active }: ToolProps) {
   useEffect(() => {
     if (active) refresh();
   }, [active, refresh]);
+
+  const connect = async (alias: string) => {
+    setOpening(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await call("ssh_connect", { alias, terminal });
+      setNotice(`ターミナルを開きました: ${alias}`);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setOpening(false);
+    }
+  };
 
   const hosts = ov?.hosts ?? [];
   const readOnly = hosts.some((h) => !h.editable);
@@ -61,6 +79,7 @@ export default function SshHosts({ active }: ToolProps) {
         className="ssh-card"
         actions={
           <>
+            <TerminalSelect terminals={terminals} />
             <IconButton icon={RefreshCw} label="読み直す" onClick={refresh} />
             <Button icon={Plus} variant="primary" onClick={() => setEditing("new")}>
               追加
@@ -124,6 +143,12 @@ export default function SshHosts({ active }: ToolProps) {
                     )}
                   </div>
                   <div className="ssh-actions">
+                    {/* Git のサービスにはログインできない (接続の確認は Gitアカウントで行う) */}
+                    {terminal && !isGitHost(h) && (
+                      <Button icon={SquareTerminal} onClick={() => connect(h.alias)} disabled={opening}>
+                        接続
+                      </Button>
+                    )}
                     {h.editable && (
                       <>
                         <IconButton icon={Pencil} label="編集" onClick={() => setEditing(h)} />

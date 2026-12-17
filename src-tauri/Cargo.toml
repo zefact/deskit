@@ -1,6 +1,6 @@
 [package]
 name = "deskit"
-version = "1.2.0"
+version = "1.3.0"
 description = "Deskit - 開発に使う小さな道具をひとまとめにしたデスクトップツール集"
 authors = ["ZEFACT Co., Ltd."]
 license = "MIT"
@@ -36,8 +36,8 @@ base64 = "0.23"
 tokio = { version = "1.54.1", features = ["process", "time", "macros"] }
 # ~/.gitconfig・~/.ssh/config・~/.aws の場所 (ホームフォルダ) を求める
 dirs = "7"
-# 設定ファイルのバックアップ名に日時を入れる
-chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+# 設定ファイルのバックアップ名に入れる日時と、一時的な認証情報の期限の計算
+jiff = "1.1"
 # アプリ内アップデート (GitHub Releases の latest.json を見て、署名を確かめてから入れ替える) と、入れ替えたあとの再起動
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"

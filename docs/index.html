@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Deskit - 開発に使う小さな道具をひとまとめにしたデスクトップアプリ</title>
-  <meta name="description" content="Deskit は、JSON整形・JSON⇔YAML・Base64・JWT・ハッシュ・UUID・パスワード生成・正規表現・テキスト比較・和暦と年齢の計算・サブネット計算・転送時間の計算、Git / SSH / AWS のアカウント切り替えなど、開発に使う24の道具をまとめた macOS / Windows 向けの無料デスクトップアプリです。入力はすべて手元で処理します。" />
+  <meta name="description" content="Deskit は、JSON整形・JSON⇔YAML・Base64・JWT・ハッシュ・UUID・パスワード生成・正規表現・テキスト比較・和暦と年齢の計算・サブネット計算・転送時間の計算、Git / SSH / AWS のアカウント切り替え、サーバーや EC2 への接続など、開発に使う24の道具をまとめた macOS / Windows 向けの無料デスクトップアプリです。入力はすべて手元で処理します。" />
   <meta property="og:title" content="Deskit - 開発に使う小さな道具をひとまとめにしたデスクトップアプリ" />
   <meta property="og:description" content="ツールサイトを探して、社内のJSONやトークンを貼る必要はもうありません。⌘K ですぐ呼び出せる24の道具を、手元のアプリにまとめました (macOS / Windows)。" />
   <meta property="og:type" content="website" />
@@ -195,6 +195,8 @@
     .msp { margin-left: auto; }
     .mrow { display: grid; align-items: center; gap: 10px; padding: 7px 10px; border-bottom: 1px solid var(--m-border); color: var(--m-dim); }
     .mrow:last-child { border-bottom: none; }
+    .mrow .mbtn { justify-content: center; }
+    .ssh-grid { overflow-wrap: anywhere; }
     .mrow.head { font-size: 9px; font-weight: 700; color: var(--m-faint); }
     .mrow b { color: var(--m-text); font-weight: 700; }
     .mrow .sub { display: block; font-size: 9px; color: var(--m-faint); }
@@ -371,7 +373,7 @@
       .mpanes .mpane:first-child { display: none; }
       .mrow .hide-sm { display: none; }
       .mtable .f { display: block; margin-left: 0; }
-      .ssh-grid { grid-template-columns: 1.1fr 1.2fr 1fr !important; }
+      .ssh-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.1fr) 40px !important; }
       .aws-grid { grid-template-columns: 14px 1fr 1.3fr !important; }
     }
   </style>
@@ -552,7 +554,7 @@
         <div class="why-card">
           <span class="no">03</span>
           <h3>日本の開発現場に合わせて</h3>
-          <p>全角・半角やひらがな・カタカナの変換、Shift_JIS のバイト数と原稿用紙の枚数、和暦・年齢・学年の計算まで。画面はすべて日本語です。Git・SSH・AWS のアカウントの切り替えも、ここでまとめて行えます。</p>
+          <p>全角・半角やひらがな・カタカナの変換、Shift_JIS のバイト数と原稿用紙の枚数、和暦・年齢・学年の計算まで。画面はすべて日本語です。Git・SSH・AWS のアカウントの切り替えや、サーバー・EC2 への接続も、ここでまとめて行えます。</p>
         </div>
       </div>
     </div>
@@ -592,8 +594,8 @@
         <div class="tool-cat-h">アカウント <span>3</span></div>
         <div class="tools">
           <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-git"/></svg></div><div><h3>Gitアカウント<small>Git Accounts</small></h3><p>コミットの作者 (名前・メール) と接続に使う SSH 鍵を、アカウントとして組にして切り替えます</p></div></div>
-          <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-server"/></svg></div><div><h3>SSH接続<small>SSH Hosts</small></h3><p>~/.ssh/config の接続先 (Host) の別名・ユーザー・鍵を、追加・編集・削除します</p></div></div>
-          <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-cloud"/></svg></div><div><h3>AWSプロファイル<small>AWS Profiles</small></h3><p>AWS CLI のプロファイルを確認・追加・編集し、ターミナルで使うプロファイルを切り替えます</p></div></div>
+          <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-server"/></svg></div><div><h3>SSH接続<small>SSH Hosts</small></h3><p>~/.ssh/config の接続先 (Host) を追加・編集・削除し、ターミナルを開いてサーバーに接続します</p></div></div>
+          <div class="tool"><div class="ic"><svg viewBox="0 0 24 24"><use href="#i-cloud"/></svg></div><div><h3>AWSプロファイル<small>AWS Profiles</small></h3><p>AWS CLI のプロファイルを確認・追加・編集し、ターミナルで使うプロファイルを切り替えます。EC2 への SSM 接続も</p></div></div>
         </div>
       </div>
       <div class="tool-cat" style="--h: var(--h-convert)">
@@ -695,27 +697,30 @@
       <div class="deep">
         <div class="deep-visual">
           <div class="mini-frame">
-            <div class="mini" role="img" aria-label="SSH接続の画面例。~/.ssh/config の接続先が、別名・接続先・鍵・使っているGitアカウントの表で並んでいる">
+            <div class="mini" role="img" aria-label="SSH接続の画面例。~/.ssh/config の接続先が、別名・接続先・鍵・使っているGitアカウントの表で並び、サーバーの行に「接続」ボタンがある">
               <div class="mcard">
                 <div class="mcard-h">接続先 <span class="cnt">3</span><span class="mbtn p msp">＋ 追加</span></div>
-                <div class="mrow head ssh-grid" style="grid-template-columns: 1.1fr 1.3fr 1.1fr .8fr;"><span>別名 (Host)</span><span>接続先</span><span>鍵</span><span class="hide-sm">Gitアカウント</span></div>
-                <div class="mrow ssh-grid" style="grid-template-columns: 1.1fr 1.3fr 1.1fr .8fr;">
+                <div class="mrow head ssh-grid" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, .85fr) 40px;"><span>別名 (Host)</span><span>接続先</span><span>鍵</span><span class="hide-sm">Gitアカウント</span><span></span></div>
+                <div class="mrow ssh-grid" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, .85fr) 40px;">
                   <div><b class="m">github-work</b><span class="sub">GitHub</span></div>
                   <div class="m">git@github.com</div>
                   <div><span class="m">id_ed25519_work</span><span class="sub">この鍵だけを使う</span></div>
                   <div class="hide-sm"><span class="mtag ok">会社</span></div>
+                  <span></span>
                 </div>
-                <div class="mrow ssh-grid" style="grid-template-columns: 1.1fr 1.3fr 1.1fr .8fr;">
+                <div class="mrow ssh-grid" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, .85fr) 40px;">
                   <div><b class="m">github-private</b><span class="sub">GitHub</span></div>
                   <div class="m">git@github.com</div>
                   <div><span class="m">id_ed25519_private</span><span class="sub">この鍵だけを使う</span></div>
                   <div class="hide-sm"><span class="mtag ok">個人</span></div>
+                  <span></span>
                 </div>
-                <div class="mrow ssh-grid" style="grid-template-columns: 1.1fr 1.3fr 1.1fr .8fr;">
+                <div class="mrow ssh-grid" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, .85fr) 40px;">
                   <div><b class="m">dev-server</b><span class="sub">サーバー</span></div>
                   <div class="m">ec2-user@10.0.0.12</div>
                   <div><span class="m">dev.pem</span></div>
                   <div class="hide-sm">—</div>
+                  <span class="mbtn s">接続</span>
                 </div>
               </div>
             </div>
@@ -723,9 +728,10 @@
         </div>
         <div>
           <span class="deep-label">SSH HOSTS</span>
-          <h3>~/.ssh/config を、表で直す</h3>
-          <p>接続先 (Host) の別名・ホスト名・ユーザー・ポート・鍵を、一覧から追加・編集・削除できます。GitHub などへの別名も、サーバーへの接続も扱えます。</p>
+          <h3>~/.ssh/config を直して、そのまま接続</h3>
+          <p>接続先 (Host) の別名・ホスト名・ユーザー・ポート・鍵を、一覧から追加・編集・削除できます。サーバーへは、ボタンを押すだけで SSH でつながります。</p>
           <ul>
+            <li><b>ボタンひとつで接続</b> — 「接続」を押すと、ターミナルが開いて SSH でつながります。パスフレーズやパスワードはターミナルで入力し、Deskit は受け取りません。macOS では iTerm も選べます。</li>
             <li><b>鍵は選ぶだけ</b> — <code>~/.ssh</code> にある鍵 (公開鍵と組のもの) から選べます。ほかの場所の鍵は、ファイルを選ぶ画面から指定できます。</li>
             <li><b>ほかの行はそのまま</b> — 書き換えるのは選んだ節の決まった行だけ。コメントや <code>Host *</code> の設定は残し、新しい接続先は <code>Host *</code> より前に入れます。</li>
             <li><b>書き換える前にバックアップ</b> — 元のファイルをアプリのデータフォルダに控えます。</li>
@@ -742,7 +748,7 @@
           <p>AWS CLI のプロファイルを一覧にして、接続確認でアカウントIDやアカウント名、IAMユーザー・ロールを表示します。ターミナルで使うプロファイルも、ここから切り替えられます。</p>
           <ul>
             <li><b>接続確認</b> — アカウントID・アカウント名・別名・IAMユーザーやロールを表示。名前が読めないときは「権限なし」などの理由も出します。</li>
-            <li><b>追加・編集・削除</b> — <code>~/.aws/config</code> と <code>~/.aws/credentials</code> を、画面から直せます。</li>
+            <li><b>追加・編集・削除</b> — <code>~/.aws/config</code> と <code>~/.aws/credentials</code> を、画面から直せます。MFAデバイスは AWS から読み取れます。</li>
             <li><b>ターミナルの切り替え</b> — 選んだプロファイルを、新しく開いたターミナルの <code>AWS_PROFILE</code> に反映できます (<code>~/.zshrc</code> への連携は任意)。</li>
             <li><b>シークレットは出さない</b> — シークレットアクセスキーとセッショントークンは画面に表示しません。</li>
           </ul>
@@ -780,8 +786,79 @@
         </div>
       </div>
 
-      <!-- 4. 西暦・和暦・年齢 -->
+      <!-- 4. EC2に接続 -->
       <div class="deep">
+        <div class="deep-visual">
+          <div class="mini-frame">
+            <div class="mini" role="img" aria-label="「EC2に接続」の画面例。リージョンと開くアプリの選択、MFA の認証の期限、保存した接続先の web-01 と batch-01、インスタンスIDを入れる欄、取得した EC2 の一覧が並んでいる">
+              <div class="mopt"><b>リージョン</b><span class="mseg"><span class="on">東京 (ap-northeast-1)</span></span><b>開くアプリ</b><span class="mseg"><span class="on">ターミナル</span></span><span style="color: var(--m-success);">MFA の認証: 12/18 21:30 まで有効</span></div>
+              <div class="mcard">
+                <div class="mcard-h">保存した接続先 <span class="cnt">2</span></div>
+                <div class="mrow" style="grid-template-columns: minmax(0, 1fr) auto;">
+                  <div><b>web-01</b><span class="sub m">i-0a1b2c3d4e5f67890</span></div>
+                  <span class="mbtn p">接続</span>
+                </div>
+                <div class="mrow" style="grid-template-columns: minmax(0, 1fr) auto;">
+                  <div><b>batch-01</b><span class="sub m">i-0123456789abcdef0</span></div>
+                  <span class="mbtn p">接続</span>
+                </div>
+              </div>
+              <div class="mcard">
+                <div class="mcard-h">IDを入れてつなぐ</div>
+                <div class="mrow" style="grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;">
+                  <span class="minput" style="min-width: 0;">i-0123456789abcdef0</span>
+                  <span class="minput" style="min-width: 0; color: var(--m-faint);">名前 (任意)</span>
+                  <span class="mbtn s">接続</span>
+                </div>
+              </div>
+              <div class="mcard">
+                <div class="mcard-h">EC2 の一覧から選ぶ <span class="cnt">3</span><span class="mbtn s msp">読み直す</span></div>
+                <div class="mrow" style="grid-template-columns: minmax(0, 1fr) auto 44px;">
+                  <div><b>web-01</b><span class="sub m">10.0.1.12</span></div>
+                  <span class="mtag ok">つなげる</span>
+                  <span class="mbtn p">接続</span>
+                </div>
+                <div class="mrow" style="grid-template-columns: minmax(0, 1fr) auto 44px;">
+                  <div><b>web-02</b><span class="sub m">10.0.1.13</span></div>
+                  <span class="mtag">SSM 応答なし</span>
+                  <span></span>
+                </div>
+                <div class="mrow" style="grid-template-columns: minmax(0, 1fr) auto 44px;">
+                  <div><b>old-app</b><span class="sub m">10.0.9.4</span></div>
+                  <span class="mtag">停止中</span>
+                  <span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="deep-label">EC2 / SSM</span>
+          <h3>EC2 へ、鍵もポート開放もなしで</h3>
+          <p>AWSプロファイルの「EC2に接続」から、SSM (Session Manager) で EC2 につなぎます。長いコマンドを打たなくても、ボタンを押せばターミナルが開いてつながります。</p>
+          <ul>
+            <li><b>2つの選び方</b> — インスタンスIDを入れるか、取得した EC2 の一覧から選びます。一覧には、今つなげるかどうかも出ます。</li>
+            <li><b>接続先を保存</b> — つないだ EC2 は名前つきで残り、次からは選ぶだけです。</li>
+            <li><b>MFA に対応</b> — 6桁のコードをアプリの中で入力します。一度認証すれば、期限まで入れ直しはいりません。</li>
+            <li><b>SSO にも対応</b> — ブラウザでのログインを、画面から始められます。</li>
+            <li><b>必要なもの</b> — パソコンに AWS CLI と Session Manager プラグイン、EC2 に SSM エージェントと、Systems Manager を使えるロールが要ります。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5. 西暦・和暦・年齢 -->
+      <div class="deep">
+        <div>
+          <span class="deep-label">JAPANESE ERA &amp; AGE</span>
+          <h3>和暦も年齢も、入学の年も</h3>
+          <p>生年月日・年・年齢のどれを入れても、和暦・干支・年齢と、小学校から大学までの入学・卒業の年を出します。書類の生年月日の確認や、履歴書の学歴欄を書くときに。</p>
+          <ul>
+            <li><b>いろいろな書き方で入力</b> — <code>1990/4/5</code>・<code>平成2年4月5日</code>・<code>H2.4.5</code>・<code>S60</code>・<code>平成二年</code>・<code>36歳</code> のどれでも読めます。</li>
+            <li><b>早生まれも考えて計算</b> — 1月1日〜4月1日生まれは1年早く入学します。基準日の時点の学年も出します。</li>
+            <li><b>元号の切り替わりに注意</b> — 「平成31年5月1日」のような日付は、令和元年5月1日にあたることを知らせます。</li>
+            <li><b>年齢の早見表</b> — 120年分の西暦・和暦・干支と年齢を一覧にできます。</li>
+          </ul>
+        </div>
         <div class="deep-visual">
           <div class="mini-frame">
             <div class="mini" role="img" aria-label="西暦・和暦・年齢の画面例。H2.4.5 と入力すると、1990年4月5日・平成2年・庚午、満36歳、小学校から大学までの入学と卒業の年が表示される">
@@ -807,32 +884,10 @@
             </div>
           </div>
         </div>
-        <div>
-          <span class="deep-label">JAPANESE ERA &amp; AGE</span>
-          <h3>和暦も年齢も、入学の年も</h3>
-          <p>生年月日・年・年齢のどれを入れても、和暦・干支・年齢と、小学校から大学までの入学・卒業の年を出します。書類の生年月日の確認や、履歴書の学歴欄を書くときに。</p>
-          <ul>
-            <li><b>いろいろな書き方で入力</b> — <code>1990/4/5</code>・<code>平成2年4月5日</code>・<code>H2.4.5</code>・<code>S60</code>・<code>平成二年</code>・<code>36歳</code> のどれでも読めます。</li>
-            <li><b>早生まれも考えて計算</b> — 1月1日〜4月1日生まれは1年早く入学します。基準日の時点の学年も出します。</li>
-            <li><b>元号の切り替わりに注意</b> — 「平成31年5月1日」のような日付は、令和元年5月1日にあたることを知らせます。</li>
-            <li><b>年齢の早見表</b> — 120年分の西暦・和暦・干支と年齢を一覧にできます。</li>
-          </ul>
-        </div>
       </div>
 
-      <!-- 5. パスワード生成 -->
+      <!-- 6. パスワード生成 -->
       <div class="deep">
-        <div>
-          <span class="deep-label">PASSWORD</span>
-          <h3>サービスの決まりに合わせたパスワードを</h3>
-          <p>「記号はこの8種類だけ」「先頭は英字」のような、サービスごとの決まりに合わせて作れます。条件は次に開いたときも残ります。</p>
-          <ul>
-            <li><b>使う記号を1つずつ選ぶ</b> — 「よく使われる8種」「26種」「すべて」からまとめて選ぶこともできます。</li>
-            <li><b>使う文字は必ず入る</b> — 小文字・大文字・数字・記号のうち、オンにしたものは必ず1文字以上入れます。</li>
-            <li><b>読み間違いを防ぐ</b> — 同じ文字を続けない、見間違えやすい英数字 (0 O o 1 l I) を除く、が選べます。</li>
-            <li><b>安全な乱数で作る</b> — 暗号に使える乱数 (crypto.getRandomValues) で作り、強さの目安も表示します。</li>
-          </ul>
-        </div>
         <div class="deep-visual">
           <div class="mini-frame">
             <div class="mini" role="img" aria-label="パスワード生成の画面例。長さ20、記号は8種類、先頭は英字の条件で、3つのパスワードが作られている">
@@ -863,10 +918,35 @@
             </div>
           </div>
         </div>
+        <div>
+          <span class="deep-label">PASSWORD</span>
+          <h3>サービスの決まりに合わせたパスワードを</h3>
+          <p>「記号はこの8種類だけ」「先頭は英字」のような、サービスごとの決まりに合わせて作れます。条件は次に開いたときも残ります。</p>
+          <ul>
+            <li><b>使う記号を1つずつ選ぶ</b> — 「よく使われる8種」「26種」「すべて」からまとめて選ぶこともできます。</li>
+            <li><b>使う文字は必ず入る</b> — 小文字・大文字・数字・記号のうち、オンにしたものは必ず1文字以上入れます。</li>
+            <li><b>読み間違いを防ぐ</b> — 同じ文字を続けない、見間違えやすい英数字 (0 O o 1 l I) を除く、が選べます。</li>
+            <li><b>安全な乱数で作る</b> — 暗号に使える乱数 (crypto.getRandomValues) で作り、強さの目安も表示します。</li>
+          </ul>
+        </div>
       </div>
 
-      <!-- 6. サブネット計算 -->
+      <!-- 7. サブネット計算 -->
       <div class="deep">
+        <div>
+          <span class="deep-label">SUBNET</span>
+          <h3>IPアドレスの範囲が、ひと目で分かる</h3>
+          <p>IPアドレスを入れて、プレフィックス長を選ぶだけ。使えるアドレスの範囲と数を、ことばと図で示します。サーバーやネットワークの設定を確かめるときに。</p>
+          <ul>
+            <li><b>迷わない入力</b> — アドレスを入れ、プレフィックス長はマスクつきの一覧から選びます。<code>192.168.1.0/24</code> や <code>192.168.1.0 255.255.255.0</code> を貼り付けても、自動で分けて入れます。</li>
+            <li><b>マスクを図で</b> — 32ビットのうちどこまでがマスクされるか (ネットワーク部) を、アドレスとマスクのビットを並べて色で示します。ビットを押してプレフィックス長を選ぶこともできます。</li>
+            <li><b>全体の中での位置を図で</b> — /28 なら、それを含む /24 を16に分けたうちのどれにあたるかを色で示します。</li>
+            <li><b>2進数で見る</b> — ネットワーク部とホスト部を色分けして並べます。</li>
+            <li><b>AWS で使うときも</b> — VPC のサブネットで AWS が予約する5個のアドレスと、実際に使える数を示します。</li>
+            <li><b>IPアドレスの基本も</b> — プライベートアドレスなど、社内や家庭で使える範囲と、ループバックやリンクローカルといった特別な範囲を、使いみちと一緒に一覧で示します。</li>
+            <li><b>範囲に入るか・さらに分ける</b> — アドレスが範囲に入るかを確かめたり、/30 などで細かく分けたときの一覧を出せます。</li>
+          </ul>
+        </div>
         <div class="deep-visual">
           <div class="mini-frame">
             <div class="mini" role="img" aria-label="サブネット計算の画面例。192.168.82.32 を入れてプレフィックス長に /28 を選ぶと、範囲が 192.168.82.32 から 192.168.82.47 で、機器に使えるのは14個と表示される。マスクの図では先頭の28ビットに色が付き、/24 を16に分けたうちの3番目にも色が付いている。AWS で使える数は11個">
@@ -892,35 +972,10 @@
             </div>
           </div>
         </div>
-        <div>
-          <span class="deep-label">SUBNET</span>
-          <h3>IPアドレスの範囲が、ひと目で分かる</h3>
-          <p>IPアドレスを入れて、プレフィックス長を選ぶだけ。使えるアドレスの範囲と数を、ことばと図で示します。サーバーやネットワークの設定を確かめるときに。</p>
-          <ul>
-            <li><b>迷わない入力</b> — アドレスを入れ、プレフィックス長はマスクつきの一覧から選びます。<code>192.168.1.0/24</code> や <code>192.168.1.0 255.255.255.0</code> を貼り付けても、自動で分けて入れます。</li>
-            <li><b>マスクを図で</b> — 32ビットのうちどこまでがマスクされるか (ネットワーク部) を、アドレスとマスクのビットを並べて色で示します。ビットを押してプレフィックス長を選ぶこともできます。</li>
-            <li><b>全体の中での位置を図で</b> — /28 なら、それを含む /24 を16に分けたうちのどれにあたるかを色で示します。</li>
-            <li><b>2進数で見る</b> — ネットワーク部とホスト部を色分けして並べます。</li>
-            <li><b>AWS で使うときも</b> — VPC のサブネットで AWS が予約する5個のアドレスと、実際に使える数を示します。</li>
-            <li><b>IPアドレスの基本も</b> — プライベートアドレスなど、社内や家庭で使える範囲と、ループバックやリンクローカルといった特別な範囲を、使いみちと一緒に一覧で示します。</li>
-            <li><b>範囲に入るか・さらに分ける</b> — アドレスが範囲に入るかを確かめたり、/30 などで細かく分けたときの一覧を出せます。</li>
-          </ul>
-        </div>
       </div>
 
-      <!-- 7. 転送時間・帯域 -->
+      <!-- 8. 転送時間・帯域 -->
       <div class="deep">
-        <div>
-          <span class="deep-label">TRANSFER</span>
-          <h3>そのデータ、送るのに何分かかる？</h3>
-          <p>データの量と回線の速さを入れるだけで、送るのにかかる時間が分かります。大きなファイルのアップロードや、サーバーの引っ越しの見積もりに。</p>
-          <ul>
-            <li><b>3つの求め方</b> — かかる時間のほか、「この時間で送るのに必要な速さ」「この時間で送れる量」も出せます。</li>
-            <li><b>実際の速さで見積もる</b> — 回線は表示どおりの速さが出ないことが多いので、90%・80% などの割合を入れて計算できます。</li>
-            <li><b>ビットとバイトで迷わない</b> — Mbps と MB/s を換算し、1分・1時間・1日で送れる量も並べます。1KB を 1,024 バイトで数える (Windows の表示) こともできます。</li>
-            <li><b>よくある速さで比べる</b> — 1 Mbps から 10 Gbps まで、それぞれでかかる時間を一覧にします。</li>
-          </ul>
-        </div>
         <div class="deep-visual">
           <div class="mini-frame">
             <div class="mini" role="img" aria-label="転送時間・帯域の画面例。10 GB を 100 Mbps の回線で送ると13分20秒かかると表示され、10 Mbps から 10 Gbps までの速さごとの時間が一覧になっている">
@@ -942,6 +997,17 @@
             </div>
           </div>
         </div>
+        <div>
+          <span class="deep-label">TRANSFER</span>
+          <h3>そのデータ、送るのに何分かかる？</h3>
+          <p>データの量と回線の速さを入れるだけで、送るのにかかる時間が分かります。大きなファイルのアップロードや、サーバーの引っ越しの見積もりに。</p>
+          <ul>
+            <li><b>3つの求め方</b> — かかる時間のほか、「この時間で送るのに必要な速さ」「この時間で送れる量」も出せます。</li>
+            <li><b>実際の速さで見積もる</b> — 回線は表示どおりの速さが出ないことが多いので、90%・80% などの割合を入れて計算できます。</li>
+            <li><b>ビットとバイトで迷わない</b> — Mbps と MB/s を換算し、1分・1時間・1日で送れる量も並べます。1KB を 1,024 バイトで数える (Windows の表示) こともできます。</li>
+            <li><b>よくある速さで比べる</b> — 1 Mbps から 10 Gbps まで、それぞれでかかる時間を一覧にします。</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -961,7 +1027,7 @@
         </details>
         <details class="faq-item">
           <summary>入力した内容が外部に送られることはありますか?</summary>
-          <div class="a">ありません。変換・整形・生成などのツールは、すべてアプリの中で処理します。外部と通信するのは、起動したときに新しいバージョンがあるかを GitHub に確かめるときと、アカウント系のツールで「接続確認」などを行ったときだけです。接続確認は、お使いの <code>git</code> / <code>ssh</code> / <code>aws</code> コマンドが GitHub や AWS などの接続先に直接つなぎます。</div>
+          <div class="a">ありません。変換・整形・生成などのツールは、すべてアプリの中で処理します。外部と通信するのは、起動したときに新しいバージョンがあるかを GitHub に確かめるときと、アカウント系のツールで「接続確認」や「接続」「EC2に接続」などを行ったときだけです。そのときは、お使いの <code>git</code> / <code>ssh</code> / <code>aws</code> コマンドが GitHub や AWS などの接続先に直接つなぎます。</div>
         </details>
         <details class="faq-item">
           <summary>設定ファイルを書き換えるのが心配です</summary>
@@ -969,11 +1035,11 @@
         </details>
         <details class="faq-item">
           <summary>AWS のシークレットアクセスキーは表示されますか?</summary>
-          <div class="a">表示しません。シークレットアクセスキーとセッショントークンは画面に出さず、アクセスキーIDも一部を伏せて表示します。</div>
+          <div class="a">表示しません。シークレットアクセスキーとセッショントークンは画面に出さず、アクセスキーIDも一部を伏せて表示します。MFA の認証で受け取った一時的な認証情報も画面には出さず、アプリを終了すると忘れます。</div>
         </details>
         <details class="faq-item">
           <summary>git・ssh・aws のコマンドは同梱されていますか?</summary>
-          <div class="a">同梱していません。アカウント系のツールは、お使いのパソコンに入っている <code>git</code> / <code>ssh</code> / <code>aws</code> コマンドを呼び出します。ほかのツールは、何も入れなくても使えます。</div>
+          <div class="a">同梱していません。アカウント系のツールは、お使いのパソコンに入っている <code>git</code> / <code>ssh</code> / <code>aws</code> コマンドを呼び出します。EC2 への接続には、AWS の Session Manager プラグインも必要です。ほかのツールは、何も入れなくても使えます。</div>
         </details>
         <details class="faq-item">
           <summary>新しいバージョンにするには?</summary>

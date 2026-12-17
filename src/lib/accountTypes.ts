@@ -17,6 +17,8 @@ export interface SshHost {
 export interface SshOverview {
   hosts: SshHost[];
   configPath: string;
+  /** 接続に使えるターミナル (空なら、このOSでは接続できない) */
+  terminals: string[];
 }
 
 /** ~/.ssh の鍵 (公開鍵と組になっている秘密鍵) */
@@ -174,4 +176,39 @@ export interface AwsSaveInput {
   output: string;
   accessKeyId: string;
   secretAccessKey: string;
+  /** MFAデバイスの ARN (空なら設定しない) */
+  mfaSerial: string;
+}
+
+/**
+ * online: つなげる / offline: SSM の応答がない / unmanaged: SSM に登録されていない /
+ * stopped: 起動していない / unknown: SSM の状態を調べられなかった
+ */
+export type Ec2Status = "online" | "offline" | "unmanaged" | "stopped" | "unknown";
+
+export interface Ec2Instance {
+  id: string;
+  name: string | null;
+  ip: string | null;
+  instanceType: string | null;
+  os: string | null;
+  status: Ec2Status;
+}
+
+export interface Ec2List {
+  /** ok: 読めた / mfa: コードが要る / sso: ブラウザでのログインが要る */
+  auth: "ok" | "mfa" | "sso";
+  mfaSerial: string | null;
+  /** MFA で取った認証情報の期限 (ミリ秒) */
+  expiresAt: number | null;
+  instances: Ec2Instance[];
+  ec2Error: string | null;
+  ssmError: string | null;
+  /** MFAデバイスを設定していないが、設定すれば MFA で認証できるプロファイルか */
+  canAddMfa: boolean;
+  /** MFA で認証すると読めるようになるかもしれない */
+  maybeMfa: boolean;
+  /** Session Manager プラグインのバージョン (入っていなければ null) */
+  plugin: string | null;
+  terminals: string[];
 }

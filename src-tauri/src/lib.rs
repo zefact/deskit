@@ -1,5 +1,7 @@
 /// AWS CLI のプロファイルの確認・編集・切り替え
 mod aws_profiles;
+/// EC2 への SSM 接続 (一覧・MFA)
+mod aws_ssm;
 /// 外部コマンドの実行と、設定ファイルの安全な書き込み
 mod cmd;
 /// Git アカウント (名前・メール・SSHの別名) の確認・切り替え
@@ -11,6 +13,8 @@ mod ssh_edit;
 mod ini;
 /// ~/.ssh/config の Host (別名) の読み取り
 mod ssh_config;
+/// ターミナルを開いてコマンドを動かす (SSM と SSH の接続)
+mod terminal;
 
 /// 「Deskitについて」メニューのID (押されたらフロントへ通知する)
 #[cfg(target_os = "macos")]
@@ -92,6 +96,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|_app| {
+            terminal::clean_up(_app.handle());
             // メニューバーを日本語化 (macOSのみ)
             #[cfg(target_os = "macos")]
             {
@@ -122,6 +127,7 @@ pub fn run() {
             ssh_edit::ssh_list_keys,
             ssh_edit::ssh_save_host,
             ssh_edit::ssh_delete_host,
+            ssh_edit::ssh_connect,
             aws_profiles::aws_overview,
             aws_profiles::aws_cli_version,
             aws_profiles::aws_save_profile,
@@ -130,6 +136,12 @@ pub fn run() {
             aws_profiles::aws_install_integration,
             aws_profiles::aws_uninstall_integration,
             aws_profiles::aws_identity,
+            aws_ssm::aws_mfa_login,
+            aws_ssm::aws_mfa_devices,
+            aws_ssm::aws_sso_login,
+            aws_ssm::aws_ec2_status,
+            aws_ssm::aws_ec2_list,
+            aws_ssm::aws_ec2_connect,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

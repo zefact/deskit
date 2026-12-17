@@ -11,7 +11,7 @@ Tauri 2 + React + TypeScript + Rust で作っています。
 
 | カテゴリ | ツール |
 |---|---|
-| アカウント | Gitアカウント (コミットの作者と接続のしかた (SSHの別名・HTTPSのユーザー名) を組にして、リポジトリごとに切り替え、接続確認。パソコン全体の既定の作者 (名前・メール) の編集) / SSH接続 (~/.ssh/config の接続先 (別名・接続先・ユーザー・鍵) の一覧・追加・編集・削除) / AWSプロファイル (一覧・接続確認・追加・編集・ターミナルで使うプロファイルの切り替え) |
+| アカウント | Gitアカウント (コミットの作者と接続のしかた (SSHの別名・HTTPSのユーザー名) を組にして、リポジトリごとに切り替え、接続確認。パソコン全体の既定の作者 (名前・メール) の編集) / SSH接続 (~/.ssh/config の接続先 (別名・接続先・ユーザー・鍵) の一覧・追加・編集・削除と、ターミナルを開いての接続) / AWSプロファイル (一覧・接続確認・追加・編集・ターミナルで使うプロファイルの切り替え・SSM での EC2 への接続) |
 | 変換 | JSON ⇔ YAML / 日時・Unix時間 (タイムゾーン・和暦) / 西暦・和暦・年齢 (干支・入学と卒業の年・早見表) / サブネット計算 (IPv4 の範囲・マスク・分割・AWS の予約アドレス) / 転送時間・帯域 (かかる時間・必要な速さ・Mbps と MB/s の換算) / 基数変換 (2・8・10・16進) / カラー変換 (HEX・RGB・HSL・OKLCH・CMYK・コントラスト比) |
 | エンコード / デコード | Base64 / URLエンコード (URLの分解つき) / HTMLエンティティ / JWTデコーダー |
 | 整形 | JSON整形 (エラー位置表示・大きな数値も桁落ちしない) / SQL整形 (MySQL・PostgreSQL ほか) |
@@ -37,7 +37,7 @@ macOS は Apple Silicon 向けです。Windowsで初回実行時にSmartScreen�
 入力した内容を外部へ送ることはありません。Deskit が外と通信するのは、次のときだけです。
 
 - 起動したとき (と、設定で「確かめる」を押したとき): GitHub Releases に新しいバージョンがあるかを確かめます
-- アカウント系のツールで接続確認などをしたとき: お使いの `git` / `ssh` / `ssh-keyscan` / `aws` コマンドが、GitHub や AWS などの接続先につなぎます
+- アカウント系のツールで接続確認や、サーバー・EC2 への接続などをしたとき: お使いの `git` / `ssh` / `ssh-keyscan` / `aws` コマンドが、GitHub や AWS などの接続先につなぎます
 
 ## 使い方のポイント
 
@@ -63,6 +63,12 @@ macOS は Apple Silicon 向けです。Windowsで初回実行時にSmartScreen�
 - HTTPS のアカウントは、リモートURLにユーザー名を入れるだけです。トークンは Deskit では扱わず、git の認証情報の保存先 (キーチェーン・Git Credential Manager など) が管理します
 - AWS の「ターミナル連携」は `~/.zshrc` に数行を足し、新しく開いたターミナルで `AWS_PROFILE` を設定します。
   すでに開いているターミナルには反映されないので、`export AWS_PROFILE=...` のコピーを使ってください
+- SSH接続の「接続」を押すと、ターミナル (Windows はコマンドプロンプト) が開き、`ssh 別名` が動きます。パスフレーズやパスワード、初めての接続先の確認は、開いたターミナルで入力します (Deskit は受け取りません)。GitHub などの Git のサービスには、ログインして使うものではないため「接続」を出しません
+- AWS の「EC2に接続」は、インスタンスIDを入れるか、EC2 の一覧 (「一覧を取得」を押したときだけ読みます) から選んで、SSM (Session Manager) でつなぎます。つないだ接続先 (ID・リージョン・名前) はアプリの中に保存し、次から選べます。ターミナル (Windows はコマンドプロンプト) が開き、`aws ssm start-session` が動きます
+  - 必要なもの: AWS CLI、[Session Manager プラグイン](https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html)、`ec2:DescribeInstances`・`ssm:DescribeInstanceInformation`・`ssm:StartSession` の権限。一覧を使わないなら `ssm:StartSession` だけで足ります。MFAデバイスを AWS から読み取るときは `iam:ListMFADevices` も使います (手で入力もできます)
+  - つなぐ先の EC2 では、SSM エージェントが動いていて、Systems Manager を使えるロール (`AmazonSSMManagedInstanceCore` など) が付いている必要があります。つないだあとのユーザーは、ふつう `ssm-user` です (`sudo su - ec2-user` で切り替えられます)
+  - MFA: 接続の画面で6桁のコードを聞き、一時的な認証情報を取ります。MFAデバイスは AWS から読み取り、認証できたらプロファイルの `mfa_serial` に保存します (編集画面でも設定できます)。期限まで使い回し、アプリを終了すると忘れます。SSO のプロファイルは `aws sso login` でブラウザを開きます
+  - 一時的な認証情報は画面に出しません。macOS ではターミナルへ渡すために、本人だけが読めるファイルをアプリのデータフォルダの `terminal/` に作り、動き始めたらすぐに消します
 - `npm run dev` でブラウザから開いたときは、実際のファイルではなく `src/devMock.ts` の見本の値を表示します
 
 ## 開発
@@ -106,8 +112,10 @@ src-tauri/
   src/git_accounts.rs  Gitアカウントの確認と切り替え
   src/host_keys.rs     SSH のホスト鍵の確認と known_hosts への登録
   src/ssh_config.rs    ~/.ssh/config の接続先を読む
-  src/ssh_edit.rs      ~/.ssh/config の接続先の追加・編集・削除
+  src/ssh_edit.rs      ~/.ssh/config の接続先の追加・編集・削除と、SSH での接続
   src/aws_profiles.rs  AWS CLI のプロファイルの確認・編集・切り替え
+  src/aws_ssm.rs       EC2 への SSM 接続 (一覧・MFA の認証)
+  src/terminal.rs      ターミナルを開いてコマンドを動かす (SSM と SSH の接続)
   src/ini.rs           ~/.aws の INI ファイルを、元の書き方を崩さずに書き換える
 docs/                  紹介ページ (GitHub Pages で公開)
 design/deskit_icon.svg アイコンの元データ (npx tauri icon で各サイズを生成)

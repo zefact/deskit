@@ -7,6 +7,7 @@ import type {
   AwsIdentity,
   AwsOverview,
   AwsSaveInput,
+  Ec2List,
   GitOverview,
   HostInput,
   HostKeys,
@@ -61,8 +62,31 @@ let aws: AwsOverview = {
   profiles: [
     { name: "default", region: "ap-northeast-1", output: "json", accessKey: "AKIA••••DEF1", hasSecret: true, hasSessionToken: false, inConfig: true, inCredentials: true, kind: "keys", extra: [] },
     { name: "dev", region: "ap-northeast-1", output: "json", accessKey: "AKIA••••DEV2", hasSecret: true, hasSessionToken: false, inConfig: true, inCredentials: true, kind: "keys", extra: [] },
-    { name: "prod", region: "ap-northeast-1", output: null, accessKey: "AKIA••••PRD3", hasSecret: true, hasSessionToken: false, inConfig: true, inCredentials: true, kind: "keys", extra: [] },
+    { name: "prod", region: "ap-northeast-1", output: null, accessKey: "AKIA••••PRD3", hasSecret: true, hasSessionToken: false, inConfig: true, inCredentials: true, kind: "keys", extra: [["mfa_serial", "arn:aws:iam::777788889999:mfa/deploy"]] },
     { name: "client-a", region: "us-east-1", output: "table", accessKey: "AKIA••••CLA4", hasSecret: true, hasSessionToken: false, inConfig: true, inCredentials: true, kind: "keys", extra: [] },
+    { name: "corp-sso", region: "ap-northeast-1", output: null, accessKey: null, hasSecret: false, hasSessionToken: false, inConfig: true, inCredentials: false, kind: "sso", extra: [["sso_session", "corp"]] },
+  ],
+};
+
+// EC2 への接続の見本。prod は MFA、corp-sso は SSO のログインが要る。client-a は権限がない
+let mfaUntil: number | null = null;
+let ssoDone = false;
+const ec2List: Ec2List = {
+  auth: "ok",
+  mfaSerial: null,
+  expiresAt: null,
+  ec2Error: null,
+  ssmError: null,
+  canAddMfa: true,
+  maybeMfa: false,
+  plugin: "1.2.896.0",
+  terminals: ["Terminal", "iTerm"],
+  instances: [
+    { id: "i-0123456789abcdef0", name: "batch-01", ip: "10.0.2.30", instanceType: "t3.small", os: "Linux/UNIX", status: "online" },
+    { id: "i-0a1b2c3d4e5f67890", name: "web-01", ip: "10.0.1.12", instanceType: "t3.medium", os: "Linux/UNIX", status: "online" },
+    { id: "i-0fedcba9876543210", name: "legacy-app", ip: "10.0.3.8", instanceType: "m5.large", os: "Windows", status: "unmanaged" },
+    { id: "i-00aa11bb22cc33dd4", name: "web-02", ip: "10.0.1.13", instanceType: "t3.medium", os: "Linux/UNIX", status: "offline" },
+    { id: "i-0deadbeefdeadbeef", name: null, ip: "10.0.9.4", instanceType: "t3.micro", os: "Linux/UNIX", status: "stopped" },
   ],
 };
 
@@ -153,7 +177,10 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
       trustedHosts.add(String(args.host));
       return 3;
     case "ssh_overview":
-      return { hosts: structuredClone(git.sshHosts), configPath: git.sshConfigPath } satisfies SshOverview;
+      return { hosts: structuredClone(git.sshHosts), configPath: git.sshConfigPath, terminals: ["Terminal", "iTerm"] } satisfies SshOverview;
+    case "ssh_connect":
+      await wait(300);
+      return null;
     case "ssh_list_keys":
       return [
         { path: "~/.ssh/id_ed25519_private", keyType: "ED25519", comment: "taro.dev@example.net" },
@@ -229,7 +256,7 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
         inConfig: true,
         inCredentials: true,
         kind: "keys",
-        extra: [],
+        extra: input.mfaSerial ? [["mfa_serial", input.mfaSerial]] : [],
       });
       aws = { ...aws, profiles };
       return structuredClone(aws);
@@ -243,6 +270,39 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
     case "aws_uninstall_integration":
       aws = { ...aws, integration: { ...aws.integration, installed: false } };
       return structuredClone(aws);
+    case "aws_ec2_status":
+    case "aws_ec2_list": {
+      await wait(cmd === "aws_ec2_status" ? 100 : 900);
+      const empty = { ...ec2List, instances: [] };
+      const mfaSerial = aws.profiles.find((p) => p.name === args.profile)?.extra.find(([k]) => k === "mfa_serial")?.[1] ?? null;
+      if (mfaSerial) return mfaUntil ? { ...ec2List, canAddMfa: false, mfaSerial, expiresAt: mfaUntil, instances: cmd === "aws_ec2_status" ? [] : ec2List.instances } : { ...empty, auth: "mfa", mfaSerial };
+      if (cmd === "aws_ec2_status") return empty;
+      if (args.profile === "corp-sso" && !ssoDone) return { ...empty, auth: "sso" };
+      if (args.profile === "client-a") {
+        const ec2Error = "An error occurred (UnauthorizedOperation) when calling the DescribeInstances operation: You are not authorized to perform this operation. User: arn:aws:iam::444455556666:user/taro is not authorized to perform: ec2:DescribeInstances with an explicit deny in an identity-based policy";
+        const ssmError = "An error occurred (AccessDeniedException) when calling the DescribeInstanceInformation operation: User is not authorized to perform: ssm:DescribeInstanceInformation";
+        return { ...empty, ec2Error, ssmError, maybeMfa: true };
+      }
+      return structuredClone(ec2List);
+    }
+    case "aws_mfa_login":
+      await wait(600);
+      if (args.code === "000000") throw "コードが正しくないか、もう使ったコードです。次のコードに変わるのを待って入力してください";
+      mfaUntil = Date.now() + 12 * 3600 * 1000;
+      if (args.serial) aws.profiles.find((p) => p.name === args.profile)?.extra.push(["mfa_serial", args.serial as string]);
+      return null;
+    case "aws_sso_login":
+      await wait(1200);
+      ssoDone = true;
+      return null;
+    case "aws_mfa_devices":
+      await wait(500);
+      if (args.profile === "default") throw "An error occurred (AccessDenied) when calling the ListMFADevices operation";
+      return ["arn:aws:iam::444455556666:mfa/taro-dev"];
+    case "aws_ec2_connect":
+      await wait(400);
+      if (args.profile === "corp-sso" && !ssoDone) return "sso";
+      return "ok";
     default:
       throw `見本の応答がありません: ${cmd}`;
   }
